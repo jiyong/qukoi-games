@@ -1,6 +1,20 @@
 {
-  "generated": "2026-11-27T13:41:57.601Z",
+  "generated": "2026-11-27T14:03:29.295Z",
   "games": [
+    {
+      "id": "saibotangfangxian",
+      "url": "games/saibotangfangxian/",
+      "title": "赛博坦防线",
+      "desc": "操控汽车人战士，切换机器人/载具形态，抵御霸天虎的进攻波次，守护赛博坦能量核心。",
+      "tags": [
+        "射击",
+        "动作",
+        "变形金刚"
+      ],
+      "thumb": "",
+      "updated": "2026-11-27",
+      "order": 0
+    },
     {
       "id": "yayabaoweizhan",
       "url": "games/yayabaoweizhan/",

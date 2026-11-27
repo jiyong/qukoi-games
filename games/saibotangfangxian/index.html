@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="操控汽车人战士，切换机器人/载具形态，抵御霸天虎的进攻波次，守护赛博坦能量核心。">
+  <title>赛博坦防线</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <h1 class="logo">赛博坦防线</h1>
+    <dl class="stats">
+      <div class="stat stat-gold"><dt>能量</dt><dd id="gold">0</dd></div>
+      <div class="stat stat-hp"><dt>核心</dt><dd><span id="core-hp">20</span><small>/20</small></dd></div>
+      <div class="stat"><dt>机体</dt><dd><span id="player-hp">100</span></dd></div>
+      <div class="stat stat-score"><dt>得分</dt><dd id="score">0</dd></div>
+      <div class="stat"><dt>波次</dt><dd><span id="wave">0</span><small>/<span id="waves">0</span></small></dd></div>
+    </dl>
+    <div class="ability-bar">
+      <span id="form-label" class="form-label">机器人</span>
+      <span class="ability-cd" id="cd-missile" title="追踪导弹 (U)">导弹</span>
+      <span class="ability-cd" id="cd-shield" title="能量护盾 (I)">护盾</span>
+      <span class="ability-cd" id="cd-transform" title="变形冲击 (K)">变形</span>
+    </div>
+    <div class="controls">
+      <button id="start" class="btn btn-go" type="button">开战 <span id="countdown"></span></button>
+      <button id="speed" class="icon-btn" type="button" aria-label="倍速">1×</button>
+      <button id="pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+      <button id="mute" class="icon-btn" type="button" aria-label="静音" aria-pressed="false">🔊</button>
+    </div>
+  </header>
+
+  <main class="field">
+    <div class="stage">
+      <canvas id="board" aria-label="战场。WASD移动，J攻击，K变形，U导弹，I护盾。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">赛博坦防线</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="save.js"></script>
+  <script src="art.js"></script>
+  <script src="scene.js"></script>
+  <script src="render.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
