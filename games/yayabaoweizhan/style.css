@@ -312,3 +312,70 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Versus mode panel */
+.versus-panel {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 180px;
+  padding: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: rgba(255, 248, 231, 0.95);
+  box-shadow: 0 4px 0 var(--ink);
+  z-index: 4;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+}
+.versus-title {
+  font-size: 15px;
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-weight: bold;
+}
+.versus-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.versus-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--cream);
+  cursor: pointer;
+  font-size: 11px;
+  transition: transform .1s, background-color .1s;
+  min-height: 44px;
+}
+.versus-btn:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
+.versus-btn:active:not(:disabled) { transform: translateY(2px); }
+.versus-btn:disabled { filter: grayscale(.8); opacity: .5; cursor: not-allowed; }
+.versus-btn.selected { background: var(--gold); border-color: #c98a00; box-shadow: 0 0 0 3px rgba(255,201,60,.4); }
+.versus-icon { font-size: 18px; line-height: 1; }
+.versus-name { font-size: 11px; white-space: nowrap; }
+.versus-stats { font-size: 10px; color: #888; }
+.versus-hint {
+  font-size: 12px;
+  text-align: center;
+  color: var(--leaf);
+  margin-bottom: 6px;
+  padding: 4px;
+  background: rgba(79,182,107,.12);
+  border-radius: 8px;
+}
+.versus-info {
+  margin-top: 8px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--ink);
+  line-height: 1.4;
+  padding: 4px;
+  border-top: 1px dashed var(--ink);
+}

@@ -10,21 +10,66 @@
   };
 
   function drawBackground(ctx, map) {
+    // Enhanced grass with subtle gradient and texture
     for (let r = 0; r < map.rows; r++) {
       for (let c = 0; c < map.cols; c++) {
-        ctx.fillStyle = (c + r) % 2 ? '#9bd46b' : '#a6db76';
+        const baseColor = (c + r) % 2 ? '#9bd46b' : '#a6db76';
+        ctx.fillStyle = baseColor;
         ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
-        if (!ROAD.has(map.grid[r][c])) tufts(ctx, c, r);
+        // Add subtle noise texture to grass
+        if (!ROAD.has(map.grid[r][c])) {
+          const h1 = hash(c * 7, r * 13);
+          const h2 = hash(c * 11, r * 17);
+          if (h1 > 0.7) {
+            ctx.fillStyle = h2 > 0.5 ? 'rgba(120,190,70,.15)' : 'rgba(180,220,100,.12)';
+            ctx.beginPath();
+            ctx.arc(c * CELL + h1 * 50 + 7, r * CELL + h2 * 50 + 7, 8 + h1 * 6, 0, A.TAU);
+            ctx.fill();
+          }
+          tufts(ctx, c, r);
+          // Occasional small flowers
+          if (h1 > 0.92) {
+            const fx = c * CELL + h2 * 40 + 12;
+            const fy = r * CELL + h1 * 40 + 12;
+            const flowerColors = ['#ff9fa3', '#ffd23f', '#bfe9ff', '#e8b4f0'];
+            const fc = flowerColors[Math.floor(h2 * flowerColors.length)];
+            for (let p = 0; p < 5; p++) {
+              const pa = (p / 5) * A.TAU;
+              blob(ctx, fx + Math.cos(pa) * 3, fy + Math.sin(pa) * 3, 2, 2, fc, null);
+            }
+            blob(ctx, fx, fy, 1.5, 1.5, '#ffd23f', null);
+          }
+        }
       }
     }
+    // Enhanced road with border and texture
+    roadLayer(ctx, map, 4, '#b8946a');
     roadLayer(ctx, map, 6, '#c9a46a');
     roadLayer(ctx, map, 10, '#e8c98f');
+    // Road center line (dashed)
+    ctx.strokeStyle = 'rgba(200,180,140,.3)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 12]);
+    ctx.beginPath();
+    map.path.points.forEach((p, i) => {
+      const px = p.x * CELL;
+      const py = p.y * CELL;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
     pebbles(ctx, map);
     map.grid.forEach((row, r) => row.forEach((ch, c) => {
       if (ch === 'x') decor(ctx, c, r);
     }));
     burrow(ctx, map.start);
-    blob(ctx, (map.goal.c + 0.5) * CELL, (map.goal.r + 0.6) * CELL, 28, 20, '#8a5a3b', null);
+    // Enhanced goal area with soil mound
+    const gx = (map.goal.c + 0.5) * CELL;
+    const gy = (map.goal.r + 0.6) * CELL;
+    blob(ctx, gx, gy + 4, 32, 22, '#7a4a2b', null);
+    blob(ctx, gx, gy + 2, 28, 18, '#8a5a3b', null);
+    blob(ctx, gx - 8, gy - 2, 8, 4, 'rgba(255,255,255,.08)', null);
   }
 
   const blob = (...a) => A.blob(...a);
@@ -72,23 +117,77 @@
   function decor(ctx, c, r) {
     const x = (c + 0.5) * CELL;
     const y = (r + 0.5) * CELL;
-    if (hash(c, r) > 0.45) {
-      blob(ctx, x, y, 28, 22, '#7fd3f0', '#4f9fc0', 3);
-      blob(ctx, x - 8, y - 6, 9, 4, 'rgba(255,255,255,.6)', null);
-      blob(ctx, x + 10, y + 6, 7, 3, '#5fb36b', null);
+    const h = hash(c, r);
+    if (h > 0.6) {
+      // Pond with lily pads and reflection
+      blob(ctx, x, y + 2, 30, 24, '#6bc4e8', '#4f9fc0', 3);
+      blob(ctx, x, y + 4, 26, 20, '#7fd3f0', null);
+      // Water highlight
+      blob(ctx, x - 10, y - 4, 10, 5, 'rgba(255,255,255,.5)', null);
+      blob(ctx, x + 6, y - 2, 6, 3, 'rgba(255,255,255,.3)', null);
+      // Lily pads
+      blob(ctx, x + 8, y + 6, 7, 5, '#5fb36b', '#4a9a55', 1);
+      blob(ctx, x - 6, y + 8, 5, 4, '#6fc47a', '#4a9a55', 1);
+      // Tiny flower on lily pad
+      if (h > 0.8) blob(ctx, x + 8, y + 4, 2.5, 2.5, '#ff8fa3', null);
       return;
+    } else if (h > 0.3) {
+      // Bush cluster with berries
+      blob(ctx, x, y + 6, 26, 20, '#4f9a3b');
+      blob(ctx, x - 10, y - 2, 16, 14, '#5fae45');
+      blob(ctx, x + 8, y - 4, 14, 12, '#6fbe55');
+      // Berries
+      const berryColors = ['#ff6b6b', '#ff8fa3', '#ffd23f'];
+      for (const [dx, dy, ci] of [[-8, -6, 0], [6, 2, 1], [12, -8, 2], [-4, -10, 0], [10, 6, 1]]) {
+        blob(ctx, x + dx, y + dy, 3, 3, berryColors[ci], null);
+      }
+      // Leaf highlights
+      blob(ctx, x - 14, y - 6, 4, 2, 'rgba(255,255,255,.15)', null);
+    } else {
+      // Fence post or garden decoration
+      ctx.fillStyle = '#8a6a4a';
+      ctx.strokeStyle = A.INK;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(x - 3, y - 12, 6, 28);
+      ctx.strokeRect(x - 3, y - 12, 6, 28);
+      ctx.fillRect(x - 14, y - 4, 28, 4);
+      ctx.strokeRect(x - 14, y - 4, 28, 4);
+      // Small bird on fence
+      if (h > 0.15) {
+        blob(ctx, x + 8, y - 8, 5, 4, '#e8a040');
+        blob(ctx, x + 12, y - 10, 3, 2.5, '#e8a040');
+        blob(ctx, x + 14, y - 10, 1.5, 1, '#ffd23f', null);
+        blob(ctx, x + 12, y - 11, 1, 1, INK, null);
+      }
     }
-    blob(ctx, x, y + 4, 24, 18, '#4f9a3b');
-    blob(ctx, x - 10, y - 4, 14, 12, '#5fae45');
-    for (const [dx, dy] of [[-8, -6], [6, 2], [12, -8]]) blob(ctx, x + dx, y + dy, 3, 3, '#ff8fa3', null);
   }
 
   function burrow(ctx, p) {
     const x = (p.c + 0.5) * CELL;
     const y = (p.r + 0.5) * CELL;
+    // Dirt mound
+    blob(ctx, x, y + 6, 30, 20, '#7a4a2b');
     blob(ctx, x, y + 4, 26, 18, '#8a5a3b');
-    blob(ctx, x, y + 6, 17, 11, '#2d1a0c', null);
-    blob(ctx, x - 6, y + 4, 4, 2, 'rgba(255,255,255,.12)', null);
+    // Dark hole
+    blob(ctx, x, y + 6, 18, 12, '#1a0c04', null);
+    blob(ctx, x, y + 5, 14, 9, '#2d1a0c', null);
+    // Highlight on rim
+    blob(ctx, x - 8, y + 2, 5, 2.5, 'rgba(255,255,255,.1)', null);
+    // Scattered dirt particles
+    for (let i = 0; i < 5; i++) {
+      const dx = (hash(p.c + i, p.r) - 0.5) * 40;
+      const dy = (hash(p.c, p.r + i) - 0.5) * 20 + 10;
+      blob(ctx, x + dx, y + dy, 2 + hash(i, 0) * 2, 1.5, '#9a6a4a', null);
+    }
+    // Tiny roots
+    ctx.strokeStyle = '#6a4a2a';
+    ctx.lineWidth = 1.5;
+    for (const [dx, dy] of [[-16, 8], [18, 6], [-12, 14]]) {
+      ctx.beginPath();
+      ctx.moveTo(x + dx, y + dy);
+      ctx.lineTo(x + dx + (dx > 0 ? 6 : -6), y + dy + 4);
+      ctx.stroke();
+    }
   }
 
   const OBSTACLE_ART = {

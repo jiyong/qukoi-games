@@ -119,6 +119,61 @@
       } else if (sh.kind === 'blast') {
         const r = sh.r * CELL * (1.1 - fade * 0.5);
         A.blob(ctx, x, y, r, r * 0.8, `rgba(255,140,50,${fade * 0.55})`, `rgba(255,90,40,${fade})`, 3);
+      } else if (sh.kind === 'goldFx') {
+        // Sunflower gold sparkle effect
+        const sparkles = 6;
+        for (let i = 0; i < sparkles; i++) {
+          const a = (i / sparkles) * A.TAU + fade * 3;
+          const r = 20 * (1 - fade);
+          A.blob(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r - 10, 3 * fade, 3 * fade, '#ffd23f', null);
+        }
+        ctx.globalAlpha = fade;
+        ctx.font = 'bold 16px "ZCOOL KuaiLe", sans-serif';
+        ctx.fillStyle = '#ffd23f';
+        ctx.strokeStyle = A.INK;
+        ctx.lineWidth = 3;
+        ctx.textAlign = 'center';
+        ctx.strokeText('+💰', x, y - 20 - (1 - fade) * 20);
+        ctx.fillText('+💰', x, y - 20 - (1 - fade) * 20);
+        ctx.globalAlpha = 1;
+      } else if (sh.kind === 'stunFx') {
+        // Garlic stun wave
+        const r = sh.r * CELL * (1 - fade * 0.5);
+        ctx.strokeStyle = `rgba(180,220,80,${fade})`;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, A.TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Stink particles
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * A.TAU + fade * 2;
+          A.blob(ctx, x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7, 4 * fade, 4 * fade, 'rgba(140,180,60,.5)', null);
+        }
+      } else if (sh.kind === 'pullFx') {
+        // Magnet pull effect
+        const r = sh.r * CELL * (1 - fade * 0.3);
+        ctx.strokeStyle = `rgba(100,140,255,${fade})`;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) {
+          const ir = r * (0.4 + i * 0.25);
+          ctx.beginPath();
+          ctx.arc(x, y, ir, 0, A.TAU);
+          ctx.stroke();
+        }
+        // Inward arrows
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * A.TAU;
+          const ox = x + Math.cos(a) * r;
+          const oy = y + Math.sin(a) * r;
+          const ix = x + Math.cos(a) * r * 0.5;
+          const iy = y + Math.sin(a) * r * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(ix, iy);
+          ctx.stroke();
+        }
       }
     }
 

@@ -40,6 +40,9 @@
     cactus: () => tone(500, 0.07, 'sawtooth', 0.035, 200),
     chili: () => tone(160, 0.18, 'square', 0.06, -80),
     hive: () => tone(300, 0.15, 'sawtooth', 0.025, 40),
+    sunflower: () => melody([659, 784, 988], 0.06, 'sine', 0.04),
+    garlic: () => { tone(220, 0.15, 'sawtooth', 0.06, -100); tone(180, 0.2, 'square', 0.04, -60, 0.05); },
+    magnet: () => { tone(150, 0.25, 'sine', 0.05, 200); tone(300, 0.15, 'triangle', 0.04, -150, 0.08); },
   };
 
   root.Sfx = {
@@ -63,5 +66,7 @@
     dash: () => tone(120, 0.5, 'sawtooth', 0.1, 200),
     win: () => melody([523, 659, 784, 1046, 1318], 0.12),
     lose: () => melody([392, 330, 262, 196], 0.18, 'sine', 0.12),
+    penalty: () => { tone(100, 0.3, 'sawtooth', 0.1, -50); tone(80, 0.4, 'square', 0.08, -30, 0.1); },
+    placeBug: () => melody([392, 523, 659], 0.05, 'triangle', 0.06),
   };
 })(window);

@@ -51,12 +51,20 @@
     const emit = opts.onEvent || (() => {});
     const map = M.parseMap(level.map);
     let nextId = 1;
+    const isVersus = level.mode === 'versus';
     const s = {
-      status: 'prep', level: level.id, map, path: map.path,
+      status: isVersus ? 'playing' : 'prep',
+      level: level.id, map, path: map.path, mode: level.mode || 'normal',
       gold: level.gold, hp: MAX_HP, maxHp: MAX_HP,
       wave: 0, totalWaves: level.waves.length,
-      time: 0, nextWaveAt: PREP_TIME, queue: [],
+      time: 0, nextWaveAt: isVersus ? Infinity : PREP_TIME, queue: [],
       towers: [], enemies: [], obstacles: [], shots: [], focus: null, stars: 0,
+      // Versus mode state
+      versusPenaltyTimer: 0,
+      versusStrongBugCount: 0,
+      versusBossPlaced: false,
+      versusBossTime: 0,
+      versusBugsPlaced: 0,
     };
 
     placeObstacles(level.obstacles || []);
@@ -151,6 +159,53 @@
       return s.focus;
     }
 
+    // Versus mode: player places a bug on the path at a specific distance
+    function placeBug(type, pathDist) {
+      if (!isVersus) return fail('not_versus');
+      if (isOver()) return fail('over');
+      const def = D.ENEMIES[type];
+      if (!def) return fail('unknown');
+      const placeable = level.placeableBugs?.find((b) => b.type === type);
+      if (!placeable) return fail('not_placeable');
+      // No gold cost for placing bugs in versus mode
+      // Boss can only be placed after enough strong bugs
+      if (def.boss && s.versusStrongBugCount < (level.minStrongBugsBeforeBoss || 5)) {
+        return fail('need_more_bugs');
+      }
+      // Clamp path distance to valid range
+      const d = Math.max(0, Math.min(pathDist || 0, s.path.length - 0.1));
+      const hp = Math.round(def.hp * hpScale(level.id, 0));
+      const p = M.pointAt(s.path, d);
+      s.enemies.push({
+        kind: 'enemy', id: nextId++, type, x: p.x, y: p.y, dir: Math.atan2(p.dy, p.dx),
+        d, hp, maxHp: hp, speed: def.speed, flying: !!def.flying, armor: def.armor || 0,
+        boss: !!def.boss, summoner: !!def.summoner, slow: 0, slowUntil: 0, dashUntil: 0, dashed: false, dead: false,
+        stunnedUntil: 0, summonTimer: 0, playerPlaced: true,
+      });
+      s.versusBugsPlaced++;
+      // Track strong bugs (weight >= 2 or boss)
+      if (def.weight >= 2 || def.boss) {
+        s.versusStrongBugCount++;
+      }
+      if (def.boss) {
+        s.versusBossPlaced = true;
+        s.versusBossTime = s.time;
+      }
+      // Reset penalty timer when placing any bug
+      s.versusPenaltyTimer = 0;
+      emit('placeBug', { type, dist: d });
+      return { ok: true, type, dist: d };
+    }
+
+    // Versus mode: remove a random tower as penalty
+    function applyPenalty() {
+      if (s.towers.length === 0) return null;
+      const idx = Math.floor(Math.random() * s.towers.length);
+      const [removed] = s.towers.splice(idx, 1);
+      emit('penalty', { tower: removed });
+      return removed;
+    }
+
     function startNow() {
       if (s.status !== 'prep') return 0;
       const bonus = Math.floor(s.nextWaveAt - s.time) * EARLY_BONUS;
@@ -186,7 +241,8 @@
       s.enemies.push({
         kind: 'enemy', id: nextId++, type: item.type, x: p.x, y: p.y, dir: Math.atan2(p.dy, p.dx),
         d: 0, hp, maxHp: hp, speed: def.speed, flying: !!def.flying, armor: def.armor || 0,
-        boss: !!def.boss, slow: 0, slowUntil: 0, dashUntil: 0, dashed: false, dead: false,
+        boss: !!def.boss, summoner: !!def.summoner, slow: 0, slowUntil: 0, dashUntil: 0, dashed: false, dead: false,
+        stunnedUntil: 0, summonTimer: 0,
       });
     }
 
@@ -228,6 +284,17 @@
     function moveEnemies(dt) {
       for (const e of s.enemies) {
         if (e.dead) continue;
+        // Summoner bosses stay at spawn and summon minions
+        if (e.summoner) {
+          e.summonTimer = (e.summonTimer || 0) + dt;
+          if (e.summonTimer >= 3.0) {
+            e.summonTimer = 0;
+            summonMinions(e);
+          }
+          continue;
+        }
+        // Stunned enemies don't move
+        if (e.stunnedUntil && e.stunnedUntil > s.time) continue;
         const slowed = e.slowUntil > s.time ? e.slow : 0;
         const dash = e.dashUntil > s.time ? DASH.mult : 1;
         e.d += e.speed * dash * (1 - slowed) * dt;
@@ -245,6 +312,24 @@
         e.y = p.y;
         e.dir = Math.atan2(p.dy, p.dx);
       }
+    }
+
+    function summonMinions(boss) {
+      // Queen bee summons groups of caterpillars and moths
+      const minionTypes = ['caterpillar', 'moth', 'ladybug'];
+      const type = minionTypes[Math.floor(s.time) % minionTypes.length];
+      const count = 3;
+      for (let i = 0; i < count; i++) {
+        const def = D.ENEMIES[type];
+        const hp = Math.round(def.hp * hpScale(level.id, s.wave));
+        const p = M.pointAt(s.path, 0);
+        s.enemies.push({
+          kind: 'enemy', id: nextId++, type, x: p.x, y: p.y, dir: Math.atan2(p.dy, p.dx),
+          d: 0, hp, maxHp: hp, speed: def.speed, flying: !!def.flying, armor: def.armor || 0,
+          boss: false, slow: 0, slowUntil: 0, dashUntil: 0, dashed: false, dead: false, summoned: true,
+        });
+      }
+      emit('summon', { boss, count, type });
     }
 
     const reach = (t, x, range) => dist(t, x) <= range + (x.size ? (x.size - 1) / 2 : 0);
@@ -306,6 +391,38 @@
         if (target.kind === 'obstacle') damage(target, dmg);
         s.shots.push({ kind: 'ring', x: t.x, y: t.y, r: range, life: FX_LIFE.ring, maxLife: FX_LIFE.ring });
       },
+      gold(t, _dmg, _target, def) {
+        // Sunflower generates gold periodically
+        const goldAmount = stat(def, 'goldGen', t.lvl);
+        s.gold += goldAmount;
+        emit('goldGen', { tower: t, gold: goldAmount });
+        s.shots.push({ kind: 'goldFx', x: t.x, y: t.y, life: 0.6, maxLife: 0.6 });
+      },
+      stun(t, dmg, target, def, range) {
+        const stunTime = stat(def, 'stunTime', t.lvl);
+        for (const e of s.enemies) {
+          if (e.dead || !hittable(def, e) || !reach(t, e, range)) continue;
+          e.stunnedUntil = s.time + stunTime;
+          damage(e, dmg);
+        }
+        if (target.kind === 'obstacle') damage(target, dmg);
+        s.shots.push({ kind: 'stunFx', x: t.x, y: t.y, r: range, life: 0.4, maxLife: 0.4 });
+      },
+      pull(t, dmg, target, def, range) {
+        const pullForce = stat(def, 'pullForce', t.lvl);
+        for (const e of s.enemies) {
+          if (e.dead || !hittable(def, e) || !reach(t, e, range)) continue;
+          // Pull enemy back along the path
+          e.d = Math.max(0, e.d - pullForce);
+          const p = M.pointAt(s.path, e.d);
+          e.x = p.x;
+          e.y = p.y;
+          slow(e, 0.4, 1.0);
+          damage(e, dmg);
+        }
+        if (target.kind === 'obstacle') damage(target, dmg);
+        s.shots.push({ kind: 'pullFx', x: t.x, y: t.y, r: range, life: 0.5, maxLife: 0.5 });
+      },
     };
 
     function towersAct(dt) {
@@ -314,6 +431,13 @@
         if (t.cooldown > 0) continue;
         const def = D.TOWERS[t.type];
         const range = stat(def, 'range', t.lvl);
+        // Gold-generating towers don't need a target
+        if (def.attack === 'gold') {
+          ATTACKS.gold(t, 0, null, def);
+          t.cooldown = stat(def, 'rate', t.lvl);
+          emit('fire', { tower: t });
+          continue;
+        }
         const target = pickTarget(t, def, range);
         if (!target) continue;
         t.angle = Math.atan2(target.y - t.y, target.x - t.x);
@@ -401,15 +525,47 @@
     function tick(dt) {
       if (isOver()) return;
       s.time += dt;
-      if (s.status === 'prep' && s.time >= s.nextWaveAt) startWave();
-      while (s.queue.length && s.queue[0].at <= s.time) spawn(s.queue.shift());
+
+      // Versus mode: penalty timer and win condition
+      if (isVersus) {
+        // Penalty: if no bug placed within interval, remove a random tower
+        const penaltyInterval = level.penaltyInterval || 20;
+        s.versusPenaltyTimer += dt;
+        if (s.versusPenaltyTimer >= penaltyInterval && s.towers.length > 0) {
+          applyPenalty();
+          s.versusPenaltyTimer = 0;
+        }
+        // Win condition: boss placed and survived for required time with no enemies left
+        if (s.versusBossPlaced && s.enemies.length === 0 && s.queue.length === 0) {
+          const surviveTime = level.winAfterBossTime || 30;
+          if (s.time - s.versusBossTime >= surviveTime) {
+            s.status = 'won';
+            s.stars = starsFor(s.hp);
+            emit('win', { stars: s.stars });
+            return;
+          }
+        }
+        // Lose if hp reaches 0
+        if (s.hp <= 0) {
+          s.status = 'lost';
+          emit('lose', {});
+          return;
+        }
+      } else {
+        // Normal mode
+        if (s.status === 'prep' && s.time >= s.nextWaveAt) startWave();
+        while (s.queue.length && s.queue[0].at <= s.time) spawn(s.queue.shift());
+      }
+
       moveEnemies(dt);
       towersAct(dt);
       moveShots(dt);
       s.enemies = s.enemies.filter((e) => !e.dead);
       s.obstacles = s.obstacles.filter((o) => !o.dead);
-      checkEnd();
-      if (!isOver()) checkBreak();
+      if (!isVersus) {
+        checkEnd();
+        if (!isOver()) checkBreak();
+      }
     }
 
     function enemyNear(x, y, radius) {
@@ -417,8 +573,9 @@
     }
 
     return {
-      state: s, tick, build, upgrade, sell, setFocus, startNow,
+      state: s, tick, build, upgrade, sell, setFocus, startNow, placeBug,
       canBuildAt, towerAt, obstacleAt, enemyNear, upgradeCost, sellValue,
+      isVersus: () => isVersus,
       spawn: (type, d = 0) => {
         spawn({ type, waveIdx: 0 });
         const e = s.enemies[s.enemies.length - 1];

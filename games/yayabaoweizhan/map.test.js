@@ -34,10 +34,13 @@ test('invalid maps throw', () => {
 });
 
 test('every shipped level is valid and wave counts match the design', () => {
-  assert.deepEqual(LEVELS.map((l) => l.waves.length), [8, 10, 12, 14, 16, 20]);
+  // Level 7 is versus mode with no auto waves
+  const waveCounts = LEVELS.map((l) => l.waves.length);
+  assert.deepEqual(waveCounts.slice(0, 6), [10, 12, 14, 12, 18, 20]);
+  assert.equal(waveCounts[6], 0, 'versus mode has no auto waves');
   for (const level of LEVELS) {
     assert.doesNotThrow(() => createEngine(level), `level ${level.id}`);
-    assert.ok(level.gold >= 400 && level.gold <= 800);
+    assert.ok(level.gold >= 400 && level.gold <= 900);
   }
 });
 

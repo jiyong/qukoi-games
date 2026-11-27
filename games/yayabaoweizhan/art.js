@@ -132,6 +132,115 @@
         drawBee(ctx, Math.cos(a) * 20, -14 + Math.sin(a) * 6, 0.7);
       }
     },
+    sunflower(ctx, lvl, _a, t) {
+      // Stem
+      ctx.fillStyle = '#4a9e3f';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.fillRect(-3, 0, 6, 24);
+      ctx.strokeRect(-3, 0, 6, 24);
+      // Leaves
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.translate(0, 12);
+        ctx.rotate(s * 0.5);
+        blob(ctx, s * 12, 0, 10, 5, '#5fb84f');
+        ctx.restore();
+      }
+      // Petals
+      const petals = 8 + lvl * 2;
+      const sway = Math.sin(t * 2) * 0.05;
+      for (let i = 0; i < petals; i++) {
+        const a = (i / petals) * TAU + sway;
+        ctx.save();
+        ctx.rotate(a);
+        blob(ctx, 0, -16, 5, 10, i % 2 ? '#ffd23f' : '#ffbe0b');
+        ctx.restore();
+      }
+      // Center face
+      blob(ctx, 0, 0, 12 + lvl, 12 + lvl, '#8a5a3b');
+      eyes(ctx, 0, -2, 4, 2.5);
+      ctx.beginPath();
+      ctx.arc(0, 4, 4, 0, Math.PI);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // Gold sparkles
+      if (lvl >= 2) {
+        for (let i = 0; i < lvl; i++) {
+          const sa = t * 4 + (i * TAU) / lvl;
+          blob(ctx, Math.cos(sa) * 18, Math.sin(sa) * 18 - 4, 2, 2, '#fff6a0', null);
+        }
+      }
+    },
+    garlic(ctx, lvl, _a, t) {
+      pot(ctx, lvl, '#d4c4a8');
+      // Garlic bulb
+      const pulse = 1 + Math.sin(t * 5) * 0.05;
+      blob(ctx, 0, -8, (14 + lvl * 2) * pulse, (16 + lvl * 2) * pulse, '#f5f0e0');
+      // Cloves
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * TAU - Math.PI / 2;
+        blob(ctx, Math.cos(a) * 8, -8 + Math.sin(a) * 8, 5, 7, '#ede5d0');
+      }
+      // Green sprout on top
+      ctx.fillStyle = '#6fbf3a';
+      ctx.beginPath();
+      ctx.moveTo(-2, -22 - lvl * 2);
+      ctx.quadraticCurveTo(0, -30 - lvl * 3, 2, -22 - lvl * 2);
+      ctx.fill();
+      ctx.stroke();
+      eyes(ctx, 0, -6, 4, 2.2);
+      // Stink lines when firing
+      if (lvl >= 2) {
+        ctx.strokeStyle = 'rgba(120,180,60,.4)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 3; i++) {
+          const ox = (i - 1) * 8;
+          const oy = -20 - lvl * 2 + Math.sin(t * 6 + i) * 3;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(ox + Math.sin(t * 4 + i) * 3, oy - 8);
+          ctx.stroke();
+        }
+      }
+    },
+    magnet(ctx, lvl, angle, t) {
+      pot(ctx, lvl, '#7a6a8a');
+      // Magnet U shape
+      ctx.save();
+      ctx.rotate(angle);
+      const mSize = 12 + lvl * 2;
+      ctx.fillStyle = '#e63946';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -4, mSize, Math.PI, 0);
+      ctx.lineTo(mSize, 8);
+      ctx.lineTo(mSize - 6, 8);
+      ctx.lineTo(mSize - 6, -2);
+      ctx.arc(0, -4, mSize - 6, 0, Math.PI, true);
+      ctx.lineTo(-mSize, 8);
+      ctx.lineTo(-mSize + 6, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Silver tips
+      blob(ctx, -mSize + 3, 8, 4, 3, '#c0c0c0');
+      blob(ctx, mSize - 3, 8, 4, 3, '#c0c0c0');
+      ctx.restore();
+      // Magnetic field effect
+      if (lvl >= 2) {
+        ctx.strokeStyle = `rgba(100,140,255,${0.2 + Math.sin(t * 8) * 0.1})`;
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= lvl; i++) {
+          ctx.beginPath();
+          ctx.arc(0, -4, mSize + i * 6, Math.PI * 1.2, Math.PI * 1.8);
+          ctx.stroke();
+        }
+      }
+      eyes(ctx, 0, -2, 4, 2.2);
+    },
   };
 
   function drawBee(ctx, x, y, k = 1) {
@@ -230,9 +339,144 @@
       ctx.lineTo(6, -20);
       ctx.fill();
     },
+    spider(ctx, t) {
+      // Legs
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) {
+        const wobble = Math.sin(t * 12 + i * 1.5) * 3;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(s * 4, -2 + i * 3);
+          ctx.quadraticCurveTo(s * 14, -8 + i * 4 + wobble, s * 18, 2 + i * 3);
+          ctx.stroke();
+        }
+      }
+      // Body
+      blob(ctx, -4, 2, 7, 6, '#3a2a1a');
+      blob(ctx, 4, 0, 9, 8, '#5a3a2a');
+      // Eyes (8 eyes!)
+      for (const [ox, oy] of [[6, -4], [8, -2], [6, 2], [8, 4]]) {
+        blob(ctx, ox, oy, 1.8, 1.8, '#ff4444', null);
+      }
+      // Web thread
+      ctx.strokeStyle = 'rgba(255,255,255,.3)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(-20, -5 + Math.sin(t * 3) * 2);
+      ctx.stroke();
+    },
+    worm(ctx, t) {
+      // Segmented body that undulates
+      const segs = 5;
+      for (let i = segs - 1; i >= 0; i--) {
+        const wob = Math.sin(t * 8 - i * 1.2) * 3;
+        const xOff = -i * 8;
+        const color = i % 2 ? '#c9a06b' : '#dbb88a';
+        blob(ctx, xOff, wob, 7, 6, color);
+      }
+      // Head
+      blob(ctx, 6, Math.sin(t * 8) * 2, 9, 8, '#b8885a');
+      eyes(ctx, 9, Math.sin(t * 8) * 2 - 1, 3, 2.2);
+      // Dirt particles
+      ctx.fillStyle = '#8a6a4a';
+      for (let i = 0; i < 3; i++) {
+        const px = -10 - i * 5 + Math.sin(t * 5 + i) * 2;
+        const py = 6 + Math.cos(t * 4 + i) * 2;
+        ctx.fillRect(px, py, 2, 2);
+      }
+    },
+    dragonfly(ctx, t) {
+      const flap = Math.sin(t * 20);
+      // Wings
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(1, s);
+        ctx.fillStyle = `rgba(180,220,255,${0.5 + flap * 0.15})`;
+        ctx.strokeStyle = 'rgba(100,160,220,.6)';
+        ctx.lineWidth = 1;
+        // Front wings
+        ctx.beginPath();
+        ctx.ellipse(-2, 10, 14, 5, 0.2 + flap * 0.15, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        // Back wings
+        ctx.beginPath();
+        ctx.ellipse(-6, 7, 10, 4, -0.1 + flap * 0.1, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Long body
+      blob(ctx, -8, 0, 5, 3, '#4a8a5a');
+      blob(ctx, 0, 0, 4, 2.5, '#5a9a6a');
+      blob(ctx, 6, 0, 3.5, 2.5, '#5a9a6a');
+      // Head with big eyes
+      blob(ctx, 12, 0, 5, 4, '#3a7a4a');
+      for (const s of [-1, 1]) blob(ctx, 14, s * 2.5, 2.5, 2.5, '#88ddff', INK, 1);
+    },
+    queenBee(ctx, t, e) {
+      const isSummoning = e && e.summonTimer > 2;
+      // Large wings
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(1, s);
+        const flap = Math.sin(t * 10) * 0.2;
+        ctx.fillStyle = 'rgba(255,230,150,.5)';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(-4, 18, 20, 10, 0.3 + flap, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Big striped body
+      blob(ctx, -8, 0, 14, 12, '#ffd23f', INK, 2.5);
+      blob(ctx, 6, 0, 12, 10, '#ffd23f', INK, 2.5);
+      // Stripes
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = INK;
+        ctx.fillRect(-12 + i * 7, -8, 3, 16);
+      }
+      // Crown
+      ctx.fillStyle = '#ffd23f';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8, -14);
+      ctx.lineTo(-6, -22);
+      ctx.lineTo(-2, -16);
+      ctx.lineTo(2, -24);
+      ctx.lineTo(6, -16);
+      ctx.lineTo(8, -22);
+      ctx.lineTo(10, -14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Face
+      eyes(ctx, 14, -2, 4, 3);
+      // Summoning aura
+      if (isSummoning) {
+        ctx.strokeStyle = `rgba(255,200,50,${0.4 + Math.sin(t * 8) * 0.2})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 30 + Math.sin(t * 6) * 4, 0, TAU);
+        ctx.stroke();
+      }
+      // Stinger
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.moveTo(-18, 0);
+      ctx.lineTo(-24, -2);
+      ctx.lineTo(-24, 2);
+      ctx.closePath();
+      ctx.fill();
+    },
   };
 
-  const SCALE = { caterpillar: 0.9, ladybug: 0.9, snail: 0.95, moth: 1, ant: 0.75, beetle: 1 };
+  const SCALE = { caterpillar: 0.9, ladybug: 0.9, snail: 0.95, moth: 1, ant: 0.75, beetle: 1, spider: 0.85, worm: 0.9, dragonfly: 0.9, queenBee: 1.2 };
 
   root.YayaArt = { INK, TAU, blob, shadow, eyes, drawBee, TOWER_ART, ENEMY_ART, SCALE };
 })(typeof window !== 'undefined' ? window : globalThis);

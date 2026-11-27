@@ -3,6 +3,7 @@
 
   const D = window.YayaData;
   const E = window.YayaEngine;
+  const M = window.YayaMap;
   const Save = window.YayaSave;
   const { el } = window.YayaMenu;
   const Sfx = window.Sfx;
@@ -44,7 +45,11 @@
     toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 1400);
   }
 
-  const REASONS = { gold: '金币不够', blocked: '这里不能建造', max: '已经满级啦', over: '本关已结束' };
+  const REASONS = {
+    gold: '金币不够', blocked: '这里不能建造', max: '已经满级啦', over: '本关已结束',
+    not_versus: '仅对战模式可用', not_placeable: '无法放置该虫子',
+    need_more_bugs: '需要先放置更多强力虫子才能召唤Boss',
+  };
 
   function act(result, onOk) {
     if (result.ok) {
@@ -86,6 +91,22 @@
     } else if (type === 'dash') {
       Sfx.dash();
       toast('甲虫王发怒了！');
+    } else if (type === 'goldGen') {
+      // Sunflower gold generation - subtle sound handled in audio
+    } else if (type === 'summon') {
+      Sfx.wave();
+      toast(`${D.ENEMIES[d.boss.type].name}召唤了${D.ENEMIES[d.type].name}！`);
+    } else if (type === 'placeBug') {
+      Sfx.placeBug();
+      const name = D.ENEMIES[d.type].name;
+      toast(`放置了${name}！`);
+      updateVersusPanel();
+    } else if (type === 'penalty') {
+      Sfx.penalty();
+      shake = SHAKE_TIME;
+      const name = D.TOWERS[d.tower.type].name;
+      toast(`⚠️ 惩罚！${name}被摧毁了！`);
+      renderer.burst(d.tower.x, d.tower.y, '#ff6b5a', 12);
     } else if (type === 'win') setTimeout(() => showResult(true), 600);
     else if (type === 'lose') setTimeout(() => showResult(false), 600);
   }
@@ -137,6 +158,110 @@
     openOverlay('芽芽保卫战', [intro, grid, total], []);
   }
 
+  let versusPanel = null;
+  let versusSelectedBug = null; // Currently selected bug type to place
+
+  function createVersusPanel() {
+    if (versusPanel) versusPanel.remove();
+    if (!level.placeableBugs) return;
+    versusPanel = el('div', 'versus-panel');
+    const title = el('div', 'versus-title', '🐛 选择虫子');
+    versusPanel.append(title);
+    const hint = el('div', 'versus-hint', '选中后点击道路放置');
+    hint.id = 'versus-hint';
+    versusPanel.append(hint);
+    const grid = el('div', 'versus-grid');
+    for (const bug of level.placeableBugs) {
+      const def = D.ENEMIES[bug.type];
+      const btn = el('button', 'versus-btn');
+      btn.type = 'button';
+      btn.dataset.type = bug.type;
+      const icon = el('span', 'versus-icon', def.boss ? '👑' : '🐛');
+      const name = el('span', 'versus-name', def.name);
+      const stats = el('span', 'versus-stats', `HP${def.hp}`);
+      btn.append(icon, name, stats);
+      btn.title = `${def.name} - HP:${def.hp} 速度:${def.speed}`;
+      btn.addEventListener('click', () => {
+        Sfx.unlock();
+        selectVersusBug(bug.type, btn);
+      });
+      grid.append(btn);
+    }
+    versusPanel.append(grid);
+    const info = el('div', 'versus-info');
+    info.id = 'versus-info';
+    versusPanel.append(info);
+    dom.stage.append(versusPanel);
+    updateVersusPanel();
+  }
+
+  function selectVersusBug(type, btn) {
+    // Toggle selection
+    const prevBtn = versusPanel?.querySelector('.versus-btn.selected');
+    if (prevBtn) prevBtn.classList.remove('selected');
+    if (versusSelectedBug === type) {
+      versusSelectedBug = null;
+      const hint = document.getElementById('versus-hint');
+      if (hint) hint.textContent = '选中后点击道路放置';
+      return;
+    }
+    // Check boss requirement
+    const def = D.ENEMIES[type];
+    if (def.boss && game.state.versusStrongBugCount < (level.minStrongBugsBeforeBoss || 5)) {
+      toast(REASONS.need_more_bugs);
+      Sfx.deny();
+      return;
+    }
+    versusSelectedBug = type;
+    if (btn) btn.classList.add('selected');
+    const hint = document.getElementById('versus-hint');
+    if (hint) hint.textContent = `👆 点击道路放置${def.name}`;
+    // Pause game when selecting a bug
+    if (!paused) {
+      paused = true;
+      toast('已暂停 - 请点击道路放置虫子');
+    }
+  }
+
+  function updateVersusPanel() {
+    if (!versusPanel || !game) return;
+    const s = game.state;
+    const info = document.getElementById('versus-info');
+    if (!info) return;
+    // Update button disabled states (only boss requirement, no gold check)
+    const btns = versusPanel.querySelectorAll('.versus-btn');
+    for (const btn of btns) {
+      const type = btn.dataset.type;
+      const def = D.ENEMIES[type];
+      const bossReady = !def.boss || s.versusStrongBugCount >= (level.minStrongBugsBeforeBoss || 5);
+      btn.disabled = !bossReady;
+      if (def.boss && !bossReady) {
+        btn.title = `${def.name} - 需要再放置${(level.minStrongBugsBeforeBoss || 5) - s.versusStrongBugCount}只强力虫子`;
+      } else {
+        btn.title = `${def.name} - HP:${def.hp} 速度:${def.speed}`;
+      }
+    }
+    // Update info text
+    const penaltyLeft = Math.max(0, Math.ceil((level.penaltyInterval || 20) - s.versusPenaltyTimer));
+    const strongNeeded = Math.max(0, (level.minStrongBugsBeforeBoss || 5) - s.versusStrongBugCount);
+    let text = `已放虫: ${s.versusBugsPlaced} | 强力虫: ${s.versusStrongBugCount}`;
+    if (strongNeeded > 0) text += ` | 还需${strongNeeded}只强力虫才能放Boss`;
+    if (s.versusBossPlaced) {
+      const surviveLeft = Math.max(0, Math.ceil((level.winAfterBossTime || 30) - (s.time - s.versusBossTime)));
+      text = `🏆 Boss已放置！坚守${surviveLeft}秒即可胜利`;
+    } else {
+      text += ` | ⚠️ ${penaltyLeft}秒后惩罚`;
+    }
+    info.textContent = text;
+  }
+
+  function removeVersusPanel() {
+    if (versusPanel) {
+      versusPanel.remove();
+      versusPanel = null;
+    }
+  }
+
   function startLevel(lv) {
     level = lv;
     game = E.createEngine(lv, { onEvent });
@@ -147,7 +272,13 @@
     lastHud = '';
     paused = false;
     closeOverlay();
-    toast(`第 ${lv.id} 关 · ${lv.name}`);
+    removeVersusPanel();
+    if (lv.mode === 'versus') {
+      createVersusPanel();
+      toast(`第 ${lv.id} 关 · ${lv.name} (对战模式)`);
+    } else {
+      toast(`第 ${lv.id} 关 · ${lv.name}`);
+    }
   }
 
   function showPause() {
@@ -202,6 +333,38 @@
   function onBoardClick(ev) {
     if (!game || dom.overlay.classList.contains('show')) return;
     Sfx.unlock();
+
+    // Versus mode: place selected bug on the road
+    if (versusSelectedBug && game.isVersus()) {
+      const p = toCell(ev);
+      // Find nearest point on path
+      const pathDist = nearestPathDist(p.x, p.y);
+      if (pathDist !== null) {
+        const result = game.placeBug(versusSelectedBug, pathDist);
+        if (result.ok) {
+          Sfx.placeBug();
+          const def = D.ENEMIES[versusSelectedBug];
+          toast(`放置了${def.name}！`);
+          renderer.burst(p.x, p.y, '#ff9f43', 8);
+          // Deselect and resume
+          versusSelectedBug = null;
+          const prevBtn = versusPanel?.querySelector('.versus-btn.selected');
+          if (prevBtn) prevBtn.classList.remove('selected');
+          const hint = document.getElementById('versus-hint');
+          if (hint) hint.textContent = '选中后点击道路放置';
+          paused = false;
+          updateVersusPanel();
+        } else {
+          Sfx.deny();
+          toast(REASONS[result.reason] || '放置失败');
+        }
+      } else {
+        toast('请点击道路上的位置');
+        Sfx.deny();
+      }
+      return;
+    }
+
     if (menu.mode) {
       menu.close();
       return;
@@ -219,6 +382,25 @@
       return;
     }
     if (game.canBuildAt(p.c, p.r)) menu.openBuild(p.c, p.r);
+  }
+
+  // Find the nearest distance along the path for a given world coordinate
+  function nearestPathDist(x, y) {
+    if (!game) return null;
+    const path = game.state.path;
+    let bestD = null;
+    let bestDist = Infinity;
+    // Sample path at fine intervals
+    for (let d = 0; d <= path.length; d += 0.25) {
+      const p = M.pointAt(path, d);
+      const dist = Math.hypot(p.x - x, p.y - y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestD = d;
+      }
+    }
+    // Only accept clicks reasonably close to the path (within ~1 cell)
+    return bestDist <= 1.0 ? bestD : null;
   }
 
   function onKey(ev) {
@@ -254,18 +436,28 @@
 
   function updateHud() {
     const s = game.state;
+    const isVs = s.mode === 'versus';
     const prep = s.status === 'prep';
     const left = Math.max(0, Math.ceil(s.nextWaveAt - s.time));
-    const key = [s.gold, s.hp, s.wave, s.totalWaves, prep, left].join('|');
+    const key = [s.gold, s.hp, s.wave, s.totalWaves, prep, left, s.versusBugsPlaced, s.versusPenaltyTimer].join('|');
     if (key === lastHud) return;
     lastHud = key;
     dom.gold.textContent = s.gold;
     dom.hp.textContent = s.hp;
-    dom.wave.textContent = s.wave;
-    dom.waves.textContent = s.totalWaves;
+    if (isVs) {
+      dom.wave.textContent = 'VS';
+      dom.waves.textContent = '';
+      dom.start.hidden = true;
+      dom.countdown.textContent = '';
+    } else {
+      dom.wave.textContent = s.wave;
+      dom.waves.textContent = s.totalWaves;
+      dom.start.hidden = !prep;
+      dom.countdown.textContent = prep ? `${left}s` : '';
+    }
     dom.hp.closest('.stat').classList.toggle('low', s.hp <= 4);
-    dom.start.hidden = !prep;
-    dom.countdown.textContent = prep ? `${left}s` : '';
+    // Update versus panel buttons
+    if (isVs) updateVersusPanel();
   }
 
   let last = 0;
@@ -299,6 +491,13 @@
   dom.canvas.addEventListener('pointermove', (ev) => {
     if (!game || ev.pointerType !== 'mouse') return;
     const p = toCell(ev);
+    // In versus mode with bug selected, show crosshair cursor on path
+    if (versusSelectedBug && game.isVersus()) {
+      const pathDist = nearestPathDist(p.x, p.y);
+      dom.canvas.style.cursor = pathDist !== null ? 'crosshair' : 'not-allowed';
+      hover = null;
+      return;
+    }
     hover = game.canBuildAt(p.c, p.r) ? { c: p.c, r: p.r } : null;
     dom.canvas.style.cursor = hover || game.towerAt(p.c, p.r) || game.obstacleAt(p.c, p.r) ? 'pointer' : 'default';
   });
@@ -310,6 +509,7 @@
   window.addEventListener('resize', () => {
     renderer.resize();
     menu.close();
+    if (versusPanel) updateVersusPanel();
   });
   dom.start.addEventListener('click', () => {
     Sfx.unlock();

@@ -1,19 +1,6 @@
 {
-  "generated": "2026-11-08T13:06:20.182Z",
+  "generated": "2026-11-27T13:41:57.601Z",
   "games": [
-    {
-      "id": "dadishu",
-      "url": "games/dadishu/",
-      "title": "打地鼠",
-      "desc": "经典打地鼠，地鼠王 +50 分，连打两只还能消除地洞，一关比一关快。",
-      "tags": [
-        "休闲",
-        "反应"
-      ],
-      "thumb": "thumbs/dadishu.jpg",
-      "updated": "2026-11-08",
-      "order": 0
-    },
     {
       "id": "yayabaoweizhan",
       "url": "games/yayabaoweizhan/",
@@ -24,7 +11,33 @@
         "策略"
       ],
       "thumb": "thumbs/yayabaoweizhan.jpg",
-      "updated": "2026-11-08",
+      "updated": "2026-11-27",
+      "order": 0
+    },
+    {
+      "id": "junqi",
+      "url": "games/junqi/",
+      "title": "军棋翻棋",
+      "desc": "经典军棋翻棋，随机布局人机对战，挖地雷扛军旗或消灭敌军获胜。",
+      "tags": [
+        "策略",
+        "益智"
+      ],
+      "thumb": "thumbs/junqi.jpg",
+      "updated": "2026-11-21",
+      "order": 0
+    },
+    {
+      "id": "dadishu",
+      "url": "games/dadishu/",
+      "title": "打地鼠",
+      "desc": "经典打地鼠，地鼠王 +50 分，连打两只还能消除地洞，一关比一关快。",
+      "tags": [
+        "休闲",
+        "反应"
+      ],
+      "thumb": "thumbs/dadishu.jpg",
+      "updated": "2026-11-14",
       "order": 0
     },
     {
@@ -37,7 +50,7 @@
         "解谜"
       ],
       "thumb": "thumbs/huarongdao.jpg",
-      "updated": "2026-11-01",
+      "updated": "2026-11-14",
       "order": 0
     },
     {
@@ -50,7 +63,7 @@
         "闯关"
       ],
       "thumb": "thumbs/kongzhanyinghao.jpg",
-      "updated": "2026-11-01",
+      "updated": "2026-11-14",
       "order": 0
     },
     {
@@ -63,7 +76,7 @@
         "休闲"
       ],
       "thumb": "thumbs/xiaoxiaole.jpg",
-      "updated": "2026-11-01",
+      "updated": "2026-11-14",
       "order": 0
     }
   ]
