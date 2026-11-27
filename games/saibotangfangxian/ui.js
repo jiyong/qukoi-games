@@ -92,19 +92,60 @@
       grid.append(card);
     }
     const intro = el('p', 'ov-text', '霸天虎正在进攻！操控汽车人战士，切换形态抵御入侵。');
-    const controls = el('p', 'ov-sub', 'WASD/方向键移动 · J/空格攻击 · K变形 · U导弹 · I护盾');
+    // Controls guide table
+    const guide = el('div', 'controls-guide');
+    const rows = [
+      ['WASD / 方向键', '移动机体'],
+      ['J / 空格', '🔫 开枪射击'],
+      ['K', '🔄 变形（机器人↔载具）'],
+      ['U', '🚀 追踪导弹（范围伤害）'],
+      ['I', '🛡️ 能量护盾（短暂无敌）'],
+      ['F', '⏩ 切换倍速'],
+      ['Esc', '⏸ 暂停'],
+    ];
+    for (const [key, desc] of rows) {
+      const row = el('div', 'guide-row');
+      row.append(el('kbd', 'guide-key', key), el('span', 'guide-desc', desc));
+      guide.append(row);
+    }
     const total = el('p', 'ov-sub', `已获得 ${Save.totalStars(save)} / ${D.LEVELS.length * 3} 星`);
-    openOverlay('赛博坦防线', [intro, controls, grid, total], []);
+    openOverlay('赛博坦防线', [intro, guide, grid, total], []);
   }
 
-  function startLevel(lv) {
+  let guideShownFor = new Set(); // track which levels have shown the guide
+
+  function startLevel(lv, skipGuide) {
     level = lv;
     game = E.createEngine(lv, { onEvent });
     renderer.resize(E.FIELD_W, E.FIELD_H);
-    paused = false;
     lastHud = '';
     closeOverlay();
-    toast(`第${lv.id}关 · ${lv.name}`);
+
+    // Show controls guide overlay before starting (once per level per session)
+    if (!skipGuide && !guideShownFor.has(lv.id)) {
+      guideShownFor.add(lv.id);
+      paused = true;
+      const guide = el('div', 'controls-guide');
+      const rows = [
+        ['WASD / 方向键', '移动机体'],
+        ['J / 空格', '🔫 开枪射击'],
+        ['K', '🔄 变形（机器人↔载具）'],
+        ['U', '🚀 追踪导弹'],
+        ['I', '🛡️ 能量护盾'],
+      ];
+      for (const [key, desc] of rows) {
+        const row = el('div', 'guide-row');
+        row.append(el('kbd', 'guide-key', key), el('span', 'guide-desc', desc));
+        guide.append(row);
+      }
+      const desc = el('p', 'ov-text', lv.desc || '');
+      openOverlay(`第${lv.id}关 · ${lv.name}`, [desc, guide], [
+        { label: '开始战斗！', primary: true, onClick: () => { paused = false; closeOverlay(); toast(`第${lv.id}关 · ${lv.name}`); } },
+      ]);
+    } else {
+      paused = false;
+      toast(`第${lv.id}关 · ${lv.name}`);
+    }
   }
 
   function showPause() {
@@ -112,7 +153,7 @@
     paused = true;
     openOverlay('暂停中', [el('p', 'ov-text', `第${level.id}关 · ${level.name}`)], [
       { label: '继续', primary: true, onClick: resume },
-      { label: '重新开始', onClick: () => startLevel(level) },
+      { label: '重新开始', onClick: () => startLevel(level, true) },
       { label: '选择关卡', onClick: showLevels },
     ], 'pause');
   }
@@ -125,7 +166,7 @@
     if (!won) {
       Sfx.lose();
       openOverlay('防线失守', [el('p', 'ov-text', '赛博坦的能量核心被摧毁了...')], [
-        { label: '再试一次', primary: true, onClick: () => startLevel(level) },
+        { label: '再试一次', primary: true, onClick: () => startLevel(level, true) },
         { label: '选择关卡', onClick: showLevels },
       ]);
       return;
@@ -140,8 +181,8 @@
     ];
     if (!next) body.push(el('p', 'ov-sub', '全部关卡通关！赛博坦安全了！'));
     openOverlay('胜利！', body, [
-      ...(next ? [{ label: '下一关', primary: true, onClick: () => startLevel(next) }] : []),
-      { label: '再玩一次', primary: !next, onClick: () => startLevel(level) },
+      ...(next ? [{ label: '下一关', primary: true, onClick: () => startLevel(next, false) }] : []),
+      { label: '再玩一次', primary: !next, onClick: () => startLevel(level, true) },
       { label: '选择关卡', onClick: showLevels },
     ]);
   }

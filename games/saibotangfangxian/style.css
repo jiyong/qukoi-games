@@ -181,6 +181,40 @@ button { font: inherit; color: inherit; }
 .level-name { font-size: 13px; }
 .level-stars { font-size: 13px; color: #ffd23f; letter-spacing: 2px; }
 
+/* Controls guide */
+.controls-guide {
+  display: grid;
+  gap: 6px;
+  margin: 12px auto;
+  max-width: 320px;
+  text-align: left;
+}
+.guide-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0,245,212,.06);
+}
+.guide-key {
+  display: inline-block;
+  min-width: 100px;
+  padding: 3px 8px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 4px;
+  background: rgba(0,245,212,.12);
+  font-family: var(--font);
+  font-size: 12px;
+  color: var(--accent);
+  text-align: center;
+  white-space: nowrap;
+}
+.guide-desc {
+  font-size: 13px;
+  color: var(--cream);
+}
+
 @media (max-width: 720px) {
   :root { --hud-h: 80px; }
   .hud { flex-wrap: wrap; row-gap: 4px; }
