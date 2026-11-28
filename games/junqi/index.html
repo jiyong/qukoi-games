@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="经典军棋翻棋，标准陆军棋棋盘，随机布局人机对战，挖地雷扛军旗或消灭敌军获胜。">
+  <title>军棋翻棋</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎖️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 class="logo">军棋翻棋</h1>
+    <div class="status-bar">
+      <span id="turn" class="turn-indicator turn-red">红方回合</span>
+    </div>
+  </header>
+
+  <div class="board-container">
+    <div id="board-wrapper" class="board-wrapper" role="grid" aria-label="军棋棋盘">
+      <!-- SVG lines inserted by JS -->
+      <div id="board-pieces" class="board-pieces"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <select id="difficulty" class="difficulty-select" aria-label="难度选择">
+      <option value="easy">简单</option>
+      <option value="normal" selected>一般</option>
+      <option value="hard">困难</option>
+    </select>
+    <button id="pass-btn" class="btn" type="button" aria-label="跳过回合">跳过</button>
+    <button id="new-game" class="btn" type="button" aria-label="新游戏">新游戏</button>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="overlay-card">
+      <h2 id="ov-title">军棋翻棋</h2>
+      <div id="ov-body"></div>
+      <button id="ov-btn" class="btn btn-primary" type="button">开始游戏</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+  <script src="ai.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

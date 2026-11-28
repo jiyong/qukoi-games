@@ -89,3 +89,170 @@ nginx 对 html、js、css、json 设置为每次访问都向服务器确认更�
 ## 页脚备案
 
 页脚备案号 `京ICP备2026064856号-1` 写在 `index.html` 中，链接到 https://beian.miit.gov.cn/ ，修改首页时不要删除。
+
+---
+
+## 游戏开发规范（补充）
+
+以下规范从现有代码中提取，新游戏应遵循。
+
+### 架构：逻辑与 UI 分离
+
+每个游戏至少拆分为两层模块，保证核心玩法可脱离 DOM 单独测试：
+
+| 层 | 文件命名惯例 | 职责 | 可依赖 |
+|----|-------------|------|--------|
+| **逻辑层** | `game.js` / `engine.js` / `data.js` / `map.js` / `solver.js` | 状态机、规则、数值计算；导出工厂函数或纯函数 | 无 DOM / 浏览器 API |
+| **表现层** | `ui.js` / `render.js` / `menu.js` / `scene.js` / `style.css` | DOM 操作、动画、输入绑定、音频播放 | 逻辑层导出的接口 |
+
+逻辑层通过**依赖注入**暴露可控的随机源和事件回调，避免内部直接调用 `Math.random()` 或操作 DOM：
+
+```js
+// game.js — 推荐签名
+function createGame({ rng = Math.random, onEvent = () => {} } = {}) {
+  // ...
+  return { start, tick, hit, pause, resume, nextLevel, state };
+}
+module.exports = { createGame, levelConfig };
+```
+
+这样测试时可以传入确定性 RNG 和事件收集器，无需 mock 全局对象。
+
+### HTML 入口模板
+
+每个游戏的 `index.html` 必须包含以下 head 元素：
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="一句话描述，与 game.json desc 保持一致">
+  <title>游戏标题</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <!-- CSS / JS 引用一律相对路径 -->
+</head>
+```
+
+要点：
+- `viewport-fit=cover` + CSS `env(safe-area-inset-*)` 适配刘海屏。
+- `user-scalable=no` 防止移动端双击缩放干扰游戏操作。
+- `<title>` 和 `<meta description>` 是 `game.json` 缺省时的回退值，务必填写。
+- favicon 使用内联 SVG emoji，保持零外部请求。
+- **禁止引用 CDN 资源**（字体除外）。所有 JS/CSS/图片/音频必须随游戏目录一起提交。如果确实需要 Google Fonts，使用 `<link rel="preconnect">` 预连接。
+
+### 资源路径
+
+> ⚠️ **最常见的部署 bug**：写了绝对路径 `/js/game.js`，部署后变成 `https://game.qukoi.com/js/game.js` 而不是 `https://game.qukoi.com/games/<id>/js/game.js`。
+
+- CSS / JS / 图片 / 音频：**始终用相对路径**（`style.css`、`js/game.js`、`assets/bgm.mp3`）。
+- 不允许出现以 `/` 开头的资源引用。
+- 不允许引用其他游戏目录的资源，每个游戏自包含。
+
+### 单元测试
+
+使用 Node.js 内置测试运行器，不引入第三方框架：
+
+```bash
+node --test games/          # 递归执行所有 *.test.js
+```
+
+约定：
+- 测试文件放在游戏目录下，命名为 `<module>.test.js`（如 `game.test.js`、`engine.test.js`、`map.test.js`）。
+- 使用 `node:test` + `node:assert/strict`。
+- 只测逻辑层，不测 DOM。
+- 通过依赖注入控制随机数和事件，断言状态变化而非渲染结果。
+- 新增游戏**至少覆盖**：初始状态、核心操作的成功/失败分支、关卡/难度递进、边界条件。
+
+示例骨架：
+
+```js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createGame } = require('./game.js');
+
+test('初始状态正确', () => {
+  const g = createGame({ rng: () => 0.5 });
+  g.start(0);
+  assert.equal(g.state.score, 0);
+});
+```
+
+### 样式与响应式
+
+- 纯 CSS，不使用预处理器或 CSS-in-JS。
+- 优先使用 CSS Grid / Flexbox 布局，支持 320px ~ 1440px 宽度。
+- 触摸目标最小 44×44px（Apple HIG）。
+- 使用 CSS 自定义属性定义配色，方便后续统一换肤。
+- 尊重 `prefers-reduced-motion`：禁用非必要动画。
+- 颜色对比度满足 WCAG AA（正文 ≥ 4.5:1）。
+
+### 无障碍
+
+- 交互元素使用语义化标签（`<button>` 而非 `<div onclick>`）。
+- 动态内容区域加 `aria-live="polite"`。
+- 对话框/遮罩层加 `role="dialog"` + `aria-modal="true"`。
+- 图标按钮必须有 `aria-label`。
+- 键盘可达：所有操作可通过 Tab + Enter/Space 完成。
+
+### 音频
+
+- 使用 Web Audio API 合成音效优先于加载音频文件，减少资源体积。
+- 如需加载音频文件，格式优先 `.mp3`（兼容性最好），备选 `.ogg`。
+- 首次用户交互后才初始化 AudioContext（浏览器自动播放策略）。
+- 提供静音/暂停控制。
+
+### 性能
+
+- **零外部依赖**：不使用 npm 包、不使用构建工具。所有代码为原生 ES2020+。
+- 单游戏首屏资源总量建议 < 200KB（不含音频）。
+- Canvas 游戏使用 `requestAnimationFrame`，不在 `setInterval` 里做渲染。
+- 避免每帧分配对象，复用数组/对象池。
+- 图片资源优先 SVG 内联或 Canvas 绘制；位图用 JPG/WebP，缩略图由构建工具自动生成。
+
+### 截图友好
+
+构建工具会用 Chrome 无头模式在 1280×800 视口截取游戏首屏作为缩略图。为了让自动截图好看：
+
+- 首屏应展示游戏主界面或有吸引力的开始画面，不要只显示纯色加载页。
+- 如果有异步加载，确保在 4 秒内（`--virtual-time-budget=4000`）渲染出有意义的内容。
+- 如果默认首屏不适合做封面，在 `game.json` 里指定 `"thumb": "cover.jpg"` 并提供一张手动制作的 16:10 封面图。
+
+### Commit 规范
+
+```
+feat: add <id> game           # 新增游戏
+fix(<id>): 修复xxx            # 修复某个游戏
+refactor(<id>): 重构xxx       # 重构
+docs: update README           # 文档
+chore: update games.json      # 构建产物更新
+```
+
+- 一个游戏一个 commit，不要把多个新游戏混在一起。
+- `games.json` 和 `thumbs/` 由构建生成，跟对应游戏改动一起提交。
+- 不要提交 `.DS_Store`、`node_modules/`、`*.log`（已在 `.gitignore` 中）。
+
+### game.json 完整字段参考
+
+```jsonc
+{
+  "title": "游戏标题",        // string, 可选, 回退到 <title>
+  "desc": "一句话介绍",       // string, 可选, 回退到 <meta description>
+  "tags": ["分类1", "分类2"], // string[], 可选, 用于首页搜索过滤
+  "order": 0,                 // number, 可选, 默认 0, 越大越靠前
+  "thumb": "cover.jpg"        // string, 可选, 相对游戏目录的路径;
+                              // 设置后跳过自动截图
+}
+```
+
+- 文件必须是合法 JSON，解析失败时构建脚本会打印警告并使用 HTML 回退值。
+- `tags` 建议使用已有标签以保持首页筛选一致性。当前已用标签：休闲、反应、塔防、策略、益智、解谜、射击、闯关、消除。
+- `order` 仅在需要置顶或调整展示顺序时使用，日常新增保持默认 `0` 即可。
+
+### 浏览器兼容目标
+
+- Chrome / Edge / Safari / Firefox 最新两个主版本。
+- iOS Safari ≥ 15、Android Chrome ≥ 100。
+- 不使用实验性 API（如 View Transitions、Popover API 等），除非有充分的 fallback。
+- 触摸事件同时处理 `pointerdown` / `pointerup`（优先）和 `touchstart` / `touchend`（兜底）。
