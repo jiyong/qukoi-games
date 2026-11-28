@@ -1,0 +1,149 @@
+:root {
+  --grass: #8bc34a;
+  --grass-dark: #558b2f;
+  --soil: #795548;
+  --sky: #b3e5fc;
+  --cream: #fff8e1;
+  --ink: #3e2723;
+  --gold: #ffd23f;
+  --red: #e63946;
+  --shield: #64b5f6;
+  --font: 'ZCOOL KuaiLe', 'PingFang SC', system-ui, sans-serif;
+  --hud-h: 52px;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: linear-gradient(var(--sky), #c8e6c9 50%, var(--grass));
+  display: flex; flex-direction: column;
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+
+button { font: inherit; color: inherit; }
+
+.hud {
+  height: var(--hud-h); flex: none;
+  display: flex; align-items: center; gap: clamp(6px, 1.5vw, 14px);
+  padding: 4px clamp(8px, 2vw, 16px);
+  background: rgba(255,248,225,.92);
+  border-bottom: 2px solid var(--soil);
+}
+
+.logo { margin: 0; font-size: clamp(16px, 2.5vw, 24px); color: var(--grass-dark); white-space: nowrap; }
+.stats { display: flex; gap: 6px; margin: 0; }
+.stat {
+  display: flex; align-items: baseline; gap: 4px;
+  padding: 3px 10px; border: 2px solid var(--soil); border-radius: 999px;
+  background: var(--cream); box-shadow: 0 2px 0 var(--soil);
+}
+.stat dt { font-size: 12px; opacity: .7; }
+.stat dd { margin: 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+.stat-hp dd { color: var(--red); }
+.stat-score dd { color: var(--grass-dark); }
+.animal-badge {
+  padding: 3px 10px; border: 2px solid var(--soil); border-radius: 999px;
+  background: var(--cream); font-size: 14px;
+}
+
+.shield-indicator {
+  padding: 3px 10px; border: 2px solid #aaa; border-radius: 999px;
+  background: #eee; font-size: 13px; opacity: .5; transition: all .15s;
+}
+.shield-indicator.active {
+  border-color: var(--shield); background: #e3f2fd; opacity: 1;
+  box-shadow: 0 0 8px rgba(100,181,246,.5);
+}
+
+.skill-bar { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.skill-cd {
+  padding: 2px 8px; border: 1px solid #bbb; border-radius: 4px;
+  font-size: 11px; background: rgba(0,0,0,.05); min-width: 48px; text-align: center;
+}
+.skill-cd.ready { border-color: var(--grass-dark); color: var(--grass-dark); background: rgba(139,195,74,.12); }
+
+.field { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px; }
+.stage {
+  position: relative;
+  width: min(100%, calc((100dvh - var(--hud-h) - 16px) * 1.6));
+  aspect-ratio: 8 / 5;
+  border: 3px solid var(--soil); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 6px 0 var(--soil), 0 12px 24px rgba(62,39,35,.2);
+  background: var(--grass);
+}
+#board { display: block; width: 100%; height: 100%; }
+
+.toast {
+  position: absolute; left: 50%; top: 10px; translate: -50% 0;
+  padding: 4px 14px; border: 2px solid var(--soil); border-radius: 999px;
+  background: var(--cream); font-size: 15px; pointer-events: none;
+  opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s; z-index: 6;
+}
+.toast.show { opacity: 1; transform: none; }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 10;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(62,39,35,.5); backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+
+.card {
+  width: min(540px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+  padding: 20px 24px; border: 3px solid var(--soil); border-radius: 20px;
+  background: radial-gradient(circle at 90% 0, rgba(139,195,74,.15), transparent 40%), var(--cream);
+  box-shadow: 0 6px 0 var(--soil); text-align: center;
+}
+.card h2 { margin: 0 0 8px; font-size: 28px; color: var(--grass-dark); }
+.ov-text { margin: 4px 0 12px; font-size: 15px; }
+.ov-sub { margin: 10px 0 0; opacity: .7; font-size: 13px; }
+.ov-new-skill { margin: 6px 0; font-size: 14px; color: var(--grass-dark); font-weight: bold; }
+.big-stars { margin: 0; font-size: 40px; color: var(--gold); letter-spacing: 6px; -webkit-text-stroke: 1px var(--ink); }
+.ov-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.ov-actions:empty { display: none; }
+
+.btn, .icon-btn {
+  min-height: 40px; border: 2px solid var(--soil); border-radius: 12px;
+  background: var(--cream); box-shadow: 0 3px 0 var(--soil); cursor: pointer; transition: all .12s;
+}
+.btn { padding: 0 16px; font-size: 16px; }
+.btn:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 0 var(--soil); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--soil); }
+.btn-primary { background: var(--grass); color: #fff; text-shadow: 0 1px 0 var(--ink); }
+.btn-primary:hover { background: #9ccc65; }
+
+.level-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.level-card {
+  display: grid; gap: 2px; padding: 10px 4px;
+  border: 2px solid var(--soil); border-radius: 14px;
+  background: #fff; box-shadow: 0 3px 0 var(--soil); cursor: pointer; transition: all .12s;
+}
+.level-card:hover:not(:disabled) { transform: translateY(-2px); background: #f1f8e9; }
+.level-card:disabled { cursor: not-allowed; opacity: .6; }
+.level-no { font-size: 22px; color: var(--grass-dark); }
+.level-name { font-size: 12px; }
+.level-stars { font-size: 13px; color: #e0a800; letter-spacing: 1px; }
+
+.controls-guide { display: grid; gap: 4px; margin: 10px auto; max-width: 300px; text-align: left; }
+.guide-row { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 4px; background: rgba(139,195,74,.08); }
+.guide-key {
+  display: inline-block; min-width: 90px; padding: 2px 6px;
+  border: 1px solid var(--soil); border-radius: 4px;
+  background: rgba(121,85,72,.08); font-size: 12px; text-align: center; white-space: nowrap;
+}
+.guide-desc { font-size: 12px; }
+.skill-list { display: grid; gap: 3px; margin: 8px auto; max-width: 320px; text-align: left; }
+.skill-item { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 4px; background: rgba(139,195,74,.06); }
+
+@media (max-width: 720px) {
+  :root { --hud-h: 80px; }
+  .hud { flex-wrap: wrap; row-gap: 4px; }
+  .logo { font-size: 16px; }
+  .stats { order: 3; width: 100%; justify-content: space-between; }
+  .level-grid { grid-template-columns: repeat(2, 1fr); }
+  .skill-bar { order: 4; width: 100%; justify-content: center; }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="操控可爱的素食动物，绕过障碍物找到躲藏的农作物，触碰消灭它们，迎战蔬菜王！">
+  <title>农田大作战</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <h1 class="logo">🌾 农田大作战</h1>
+    <dl class="stats">
+      <div class="stat stat-hp"><dt>生命</dt><dd><span id="hp">5</span>/<span id="max-hp">5</span></dd></div>
+      <div class="stat stat-score"><dt>得分</dt><dd id="score">0</dd></div>
+    </dl>
+    <span id="animal-name" class="animal-badge">🐰 小兔</span>
+    <span id="shield-indicator" class="shield-indicator">🛡️ 护盾(空格)</span>
+    <span id="level-name" style="font-size:13px;opacity:.7"></span>
+    <div id="skill-bar" class="skill-bar"></div>
+  </header>
+
+  <main class="field">
+    <div class="stage">
+      <canvas id="board" aria-label="农田。方向键移动，空格长按开护盾。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">农田大作战</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="save.js"></script>
+  <script src="art.js"></script>
+  <script src="scene.js"></script>
+  <script src="render.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
