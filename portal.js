@@ -42,7 +42,7 @@
   }
 
   function renderCard(game) {
-    const card = el('a', { class: 'card', href: game.url, target: '_blank', rel: 'noopener', role: 'listitem' });
+    const card = el('a', { class: 'card', href: game.url, role: 'listitem' });
     const screen = el('div', { class: 'screen' });
     if (game.thumb) {
       const img = el('img', { src: game.thumb, alt: game.title, loading: 'lazy' });
