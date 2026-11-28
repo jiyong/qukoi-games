@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-28T12:56:01.712Z",
+  "generated": "2026-11-28T13:02:44.558Z",
   "games": [
     {
       "id": "nongtian",
@@ -11,7 +11,7 @@
         "冒险",
         "休闲"
       ],
-      "thumb": "",
+      "thumb": "thumbs/nongtian.jpg",
       "updated": "2026-11-28",
       "order": 0
     },
@@ -25,7 +25,7 @@
         "动作",
         "变形金刚"
       ],
-      "thumb": "",
+      "thumb": "thumbs/saibotangfangxian.jpg",
       "updated": "2026-11-27",
       "order": 0
     },
