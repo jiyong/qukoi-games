@@ -235,21 +235,52 @@
         sk.cooldownLeft = Math.max(0, sk.cooldownLeft - dt);
       }
 
-      // Reveal crops near player
+      // Reveal and interact with crops
       for (const c of s.crops) {
         if (c.dead) continue;
         const d = dist(p, c);
         const def = D.CROPS[c.type];
-        // Reveal when close
+
+        // Reveal when close enough
         if (!c.revealed && d <= 2.5) {
           c.revealed = true;
           c.hp = def.hp;
           emit('reveal', { crop: c });
         }
-        // Crop attacks when revealed and player is in range
-        if (c.revealed && d <= def.attackRange) {
+
+        if (!c.revealed) continue;
+
+        // Touch interaction: player touches crop
+        const touchDist = 0.6;
+        if (d <= touchDist) {
+          if (def.boss) {
+            // Boss: touching damages player but doesn't kill instantly
+            // Must use ranged skill to defeat
+            if (p.shieldHeld) {
+              emit('shieldBlock', { crop: c });
+            } else {
+              c.attackTimer = (c.attackTimer || 0) + dt;
+              if (c.attackTimer >= 0.8) {
+                c.attackTimer = 0;
+                p.hp -= def.damage;
+                emit('damage', { damage: def.damage, from: c });
+              }
+            }
+          } else {
+            // Normal crops: touch = destroy crop, but player takes damage unless shielded
+            if (p.shieldHeld) {
+              // Shield active: safely destroy the crop
+              damageCrop(c, 999);
+            } else {
+              // No shield: destroy crop BUT player dies too
+              damageCrop(c, 999);
+              p.hp = 0;
+              emit('damage', { damage: 999, from: c });
+            }
+          }
+        } else if (d <= def.attackRange) {
+          // In attack range but not touching: crop attacks periodically
           if (c.stunnedUntil && c.stunnedUntil > s.time) continue;
-          // Attack cooldown per crop
           c.attackTimer = (c.attackTimer || 0) + dt;
           if (c.attackTimer >= 1.0) {
             c.attackTimer = 0;
@@ -258,14 +289,6 @@
             } else {
               p.hp -= def.damage;
               emit('damage', { damage: def.damage, from: c });
-              if (def.boss) {
-                // Boss doesn't kill on touch, just damages
-              } else {
-                // Non-boss crops: touching without shield = instant death
-                // Actually per spec: "碰到农作物（蔬菜王除外）会直接杀死"
-                // This means touching = death unless shield
-                p.hp = 0;
-              }
             }
           }
         }
