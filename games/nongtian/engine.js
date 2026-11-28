@@ -225,6 +225,8 @@
         const r = sk.radius;
         for (const c of s.crops) {
           if (!c.dead && dist(p, c) <= r) {
+            const def = D.CROPS[c.type];
+            if (def.boss) continue; // Boss immune to stomp/spin
             damageCrop(c, sk.damage);
           }
         }
@@ -254,6 +256,7 @@
           vx: Math.cos(angle) * 8, vy: Math.sin(angle) * 8,
           damage: sk.damage, radius: sk.radius || 0,
           life: sk.range / 8, maxLife: sk.range / 8,
+          isUltimate: name === 'ultimate',
         });
         emit('skill', { name, desc: sk.name });
       }
@@ -301,8 +304,8 @@
         const touchDist = 0.6;
         if (d <= touchDist) {
           if (def.boss) {
-            // Boss: touching damages player but doesn't kill instantly
-            // Must use ranged skill to defeat
+            // Boss: can ONLY be damaged by ultimate (R key) projectile
+            // Touching boss damages player (shield blocks)
             if (p.shieldHeld) {
               emit('shieldBlock', { crop: c });
             } else {
@@ -349,6 +352,9 @@
         // Hit crops
         for (const c of s.crops) {
           if (!c.dead && dist(proj, c) <= 0.5 + (proj.radius || 0)) {
+            const def = D.CROPS[c.type];
+            // Boss can only be hit by the ultimate skill
+            if (def.boss && !proj.isUltimate) continue;
             damageCrop(c, proj.damage);
             if (proj.radius <= 0) proj.life = 0; // single target
           }

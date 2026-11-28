@@ -20,7 +20,7 @@
     pumpkin:  { name: '南瓜',   hp: 4, score: 30, damage: 3, attackRange: 1.0, color: '#ff9800', leafColor: '#33691e', size: 0.9 },
     eggplant: { name: '茄子',   hp: 3, score: 25, damage: 2, attackRange: 1.4, color: '#7b1fa2', leafColor: '#4caf50', size: 0.75 },
     pepper:   { name: '辣椒',   hp: 3, score: 30, damage: 3, attackRange: 1.5, color: '#d32f2f', leafColor: '#2e7d32', size: 0.7 },
-    king:     { name: '蔬菜王', hp: 50, score: 500, damage: 5, attackRange: 2.0, color: '#1b5e20', leafColor: '#ffd700', size: 1.8, boss: true },
+    king:     { name: '蔬菜王', hp: 4, score: 500, damage: 8, attackRange: 2.5, color: '#1b5e20', leafColor: '#ffd700', size: 1.8, boss: true },
   };
 
   // Skills unlocked per level (level index -> skill)
@@ -32,7 +32,7 @@
     roar:    { name: '吼叫',   key: 'U', cooldown: 7,  radius: 3.0, stunTime: 2, desc: '震慑周围农作物' },
     spin:    { name: '旋转',   key: 'O', cooldown: 6,  radius: 1.8, damage: 3, desc: '旋转攻击周围' },
     throw:   { name: '投石',   key: 'T', cooldown: 3,  range: 5, damage: 5, desc: '远程投掷攻击' },
-    ultimate:{ name: '终极技', key: 'R', cooldown: 15, range: 6, damage: 15, radius: 3, desc: '超强远程攻击' },
+    ultimate:{ name: '终极技', key: 'R', cooldown: 10, range: 6, damage: 1, desc: '远程攻击蔬菜王（唯一有效攻击）' },
   };
 
   // Skill unlock order per level
