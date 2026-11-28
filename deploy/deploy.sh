@@ -1,25 +1,19 @@
 #!/usr/bin/env bash
-# Run on the server: pulls the repo and syncs the public files into the web root.
-# Usage: bash deploy.sh            (first run clones, later runs update)
+# Run on the server: pulls latest code from GitHub.
+# Nginx serves directly from /opt/game-qukoi, no rsync needed.
+# Usage: bash deploy.sh
 set -euo pipefail
 
-REPO="${REPO:-git@github.com:jiyong/qukoi-games.git}"
+SRC="${SRC:-/opt/game-qukoi}"
 BRANCH="${BRANCH:-main}"
-SRC="${SRC:-/root/game-qukoi}"
-WEB_ROOT="${WEB_ROOT:-/var/www/game.qukoi.com}"
 
-if [ -d "$SRC/.git" ]; then
-  git -C "$SRC" fetch --depth 1 origin "$BRANCH"
-  git -C "$SRC" reset --hard "origin/$BRANCH"
-else
-  git clone --depth 1 --branch "$BRANCH" "$REPO" "$SRC"
+if [ ! -d "$SRC/.git" ]; then
+  echo "ERROR: $SRC is not a git repository"
+  exit 1
 fi
 
-mkdir -p "$WEB_ROOT"
-rsync -a --delete \
-  --include='/index.html' --include='/portal.js' --include='/games.json' \
-  --include='/thumbs/***' --include='/games/***' \
-  --exclude='*' \
-  "$SRC/" "$WEB_ROOT/"
+echo "Pulling latest from origin/$BRANCH ..."
+git -C "$SRC" fetch origin "$BRANCH"
+git -C "$SRC" reset --hard "origin/$BRANCH"
 
-echo "Deployed $(git -C "$SRC" rev-parse --short HEAD) to $WEB_ROOT"
+echo "✅ Deployed $(git -C "$SRC" rev-parse --short HEAD) to $SRC"
