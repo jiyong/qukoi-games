@@ -55,7 +55,8 @@ function capture(chrome, name, htmlFile) {
   const png = path.join(THUMB_DIR, `${name}.png`);
   const jpg = path.join(THUMB_DIR, `${name}.jpg`);
   execFileSync(chrome, [
-    '--headless=new', '--disable-gpu', '--hide-scrollbars', '--mute-audio',
+    '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--mute-audio',
+    '--user-data-dir=/tmp/chrome-headless-build',
     '--window-size=1280,800', '--virtual-time-budget=4000',
     `--screenshot=${png}`, `file://${htmlFile}`,
   ], { stdio: 'ignore', timeout: 60000 });
