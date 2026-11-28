@@ -32,7 +32,7 @@
     roar:    { name: '吼叫',   key: 'U', cooldown: 7,  radius: 3.0, stunTime: 2, desc: '震慑周围农作物' },
     spin:    { name: '旋转',   key: 'O', cooldown: 6,  radius: 1.8, damage: 3, desc: '旋转攻击周围' },
     throw:   { name: '投石',   key: 'T', cooldown: 3,  range: 5, damage: 5, desc: '远程投掷攻击' },
-    ultimate:{ name: '终极技', key: 'R', cooldown: 10, range: 6, damage: 1, desc: '远程攻击蔬菜王（唯一有效攻击）' },
+    ultimate:{ name: '终极技', key: 'R', cooldown: 20, range: 6, damage: 1, desc: '远程攻击蔬菜王（唯一有效攻击）' },
   };
 
   // Skill unlock order per level
