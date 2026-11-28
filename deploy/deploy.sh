@@ -3,9 +3,9 @@
 # Usage: bash deploy.sh            (first run clones, later runs update)
 set -euo pipefail
 
-REPO="git@codeup.aliyun.com:tup/qu/game-qukoi-com.git"
+REPO="${REPO:-git@github.com:jiyong/qukoi-games.git}"
 BRANCH="${BRANCH:-main}"
-SRC="${SRC:-/opt/game-qukoi-com}"
+SRC="${SRC:-/root/game-qukoi}"
 WEB_ROOT="${WEB_ROOT:-/var/www/game.qukoi.com}"
 
 if [ -d "$SRC/.git" ]; then
