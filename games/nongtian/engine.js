@@ -27,71 +27,118 @@
       for (let x = 0; x < W; x++) grid[y][x] = 0;
     }
 
-    // Place obstacles (avoid edges and center spawn area)
-    const obsTypes = Object.keys(D.OBSTACLES);
+    const obsTypes = ['fence', 'rock', 'bush']; // single-cell obstacles for enclosure walls
     const placed = [];
-    let attempts = 0;
-    while (placed.length < level.obstacleCount && attempts < 200) {
-      attempts++;
-      const ot = obsTypes[Math.floor(rng() * obsTypes.length)];
-      const def = D.OBSTACLES[ot];
-      const ox = 1 + Math.floor(rng() * (W - def.w - 2));
-      const oy = 1 + Math.floor(rng() * (H - def.h - 2));
-      // Don't block spawn area (top-left 3x3)
-      if (ox < 3 && oy < 3) continue;
-      // Check overlap
-      let overlap = false;
-      for (let dy = 0; dy < def.h && !overlap; dy++)
-        for (let dx = 0; dx < def.w && !overlap; dx++)
-          if (grid[oy + dy]?.[ox + dx] === 1) overlap = true;
-      if (overlap) continue;
-      for (let dy = 0; dy < def.h; dy++)
-        for (let dx = 0; dx < def.w; dx++)
-          grid[oy + dy][ox + dx] = 1;
-      placed.push({ type: ot, x: ox, y: oy, w: def.w, h: def.h });
-    }
-
-    // Place crops behind obstacles (adjacent to obstacle cells)
     const crops = [];
     const cropTypes = level.crops;
     const cropPositions = new Set();
-    for (const obs of placed) {
-      // Try each side of the obstacle
-      const sides = [
-        { x: obs.x - 1, y: obs.y + Math.floor(obs.h / 2) },
-        { x: obs.x + obs.w, y: obs.y + Math.floor(obs.h / 2) },
-        { x: obs.x + Math.floor(obs.w / 2), y: obs.y - 1 },
-        { x: obs.x + Math.floor(obs.w / 2), y: obs.y + obs.h },
+
+    // Helper: check if cell is free
+    function cellFree(x, y) {
+      return x >= 0 && x < W && y >= 0 && y < H && grid[y][x] === 0;
+    }
+
+    // Helper: place a single obstacle
+    function placeObs(x, y) {
+      if (!cellFree(x, y)) return false;
+      // Don't block spawn area
+      if (x < 3 && y < 3) return false;
+      grid[y][x] = 1;
+      const ot = obsTypes[Math.floor(rng() * obsTypes.length)];
+      placed.push({ type: ot, x, y, w: 1, h: 1 });
+      return true;
+    }
+
+    // Create crop enclosures: each crop is surrounded by obstacles on 2-3 sides
+    const targetCrops = Math.max(level.crops.length * 2 + 2, 6);
+    let enclosureAttempts = 0;
+
+    while (crops.length < targetCrops && enclosureAttempts < 300) {
+      enclosureAttempts++;
+      // Pick a random empty spot for the crop (away from spawn)
+      const cx = 3 + Math.floor(rng() * (W - 5));
+      const cy = 2 + Math.floor(rng() * (H - 4));
+      const key = `${cx},${cy}`;
+      if (!cellFree(cx, cy) || cropPositions.has(key)) continue;
+
+      // Define 4 neighbor positions (up, down, left, right)
+      const neighbors = [
+        { x: cx, y: cy - 1, dir: 'up' },
+        { x: cx, y: cy + 1, dir: 'down' },
+        { x: cx - 1, y: cy, dir: 'left' },
+        { x: cx + 1, y: cy, dir: 'right' },
       ];
-      for (const pos of sides) {
-        if (pos.x < 0 || pos.x >= W || pos.y < 0 || pos.y >= H) continue;
-        if (grid[pos.y][pos.x] !== 0) continue;
-        const key = `${pos.x},${pos.y}`;
-        if (cropPositions.has(key)) continue;
-        if (rng() > 0.6) continue; // Not every side gets a crop
-        cropPositions.add(key);
-        const type = cropTypes[Math.floor(rng() * cropTypes.length)];
-        crops.push({ type, x: pos.x + 0.5, y: pos.y + 0.5, revealed: false, dead: false, id: crops.length + 1 });
+
+      // Shuffle neighbors to randomize which sides get walls
+      for (let i = neighbors.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [neighbors[i], neighbors[j]] = [neighbors[j], neighbors[i]];
+      }
+
+      // Choose 2 or 3 sides to wall off
+      const wallCount = rng() > 0.4 ? 3 : 2;
+      const wallSides = neighbors.slice(0, wallCount);
+      const openSides = neighbors.slice(wallCount);
+
+      // Check all wall positions are valid and free
+      let canBuild = true;
+      for (const w of wallSides) {
+        if (!cellFree(w.x, w.y)) { canBuild = false; break; }
+        if (w.x < 3 && w.y < 3) { canBuild = false; break; }
+      }
+      if (!canBuild) continue;
+
+      // Check that at least one open side leads to accessible space
+      // (not completely walled in by existing obstacles)
+      let hasAccess = false;
+      for (const o of openSides) {
+        if (cellFree(o.x, o.y)) { hasAccess = true; break; }
+      }
+      if (!hasAccess) continue;
+
+      // Place the walls
+      for (const w of wallSides) {
+        placeObs(w.x, w.y);
+      }
+
+      // Place the crop in the center
+      cropPositions.add(key);
+      const type = cropTypes[Math.floor(rng() * cropTypes.length)];
+      crops.push({
+        type, x: cx + 0.5, y: cy + 0.5,
+        revealed: false, dead: false, id: crops.length + 1,
+      });
+    }
+
+    // Add some extra scattered obstacles for visual variety
+    const extraObs = Math.max(0, level.obstacleCount - placed.length);
+    let extraAttempts = 0;
+    let extraPlaced = 0;
+    while (extraPlaced < extraObs && extraAttempts < 100) {
+      extraAttempts++;
+      const ox = 2 + Math.floor(rng() * (W - 4));
+      const oy = 2 + Math.floor(rng() * (H - 4));
+      if (cellFree(ox, oy) && !(ox < 3 && oy < 3)) {
+        placeObs(ox, oy);
+        extraPlaced++;
       }
     }
 
-    // Ensure minimum crops
-    while (crops.length < level.crops.length * 2) {
-      const cx = 2 + Math.floor(rng() * (W - 4));
-      const cy = 2 + Math.floor(rng() * (H - 4));
-      const key = `${cx},${cy}`;
-      if (cropPositions.has(key) || grid[cy][cx] !== 0) continue;
-      cropPositions.add(key);
-      const type = cropTypes[Math.floor(rng() * cropTypes.length)];
-      crops.push({ type, x: cx + 0.5, y: cy + 0.5, revealed: false, dead: false, id: crops.length + 1 });
-    }
-
-    // For boss level, ensure king is placed
+    // For boss level, ensure king is placed in a special enclosure
     if (cropTypes.includes('king')) {
       const hasKing = crops.some(c => c.type === 'king');
       if (!hasKing) {
-        // Place king at far corner
-        crops.push({ type: 'king', x: W - 1.5, y: H - 1.5, revealed: false, dead: false, id: crops.length + 1 });
+        // Place king at far corner with 3-wall enclosure
+        const kx = W - 3, ky = H - 3;
+        if (cellFree(kx, ky)) {
+          // Walls on 3 sides, opening toward player spawn direction
+          placeObs(kx, ky - 1); // up
+          placeObs(kx - 1, ky); // left
+          placeObs(kx + 1, ky); // right
+          // Bottom is open (facing toward spawn)
+          cropPositions.add(`${kx},${ky}`);
+          crops.push({ type: 'king', x: kx + 0.5, y: ky + 0.5, revealed: false, dead: false, id: crops.length + 1 });
+        }
       }
     }
 
