@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="10 辆赛车 10 关角逐，方向键变道、空格氮气加速，第一个冲过终点才能夺冠！">
+  <title>赛车风云</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <div class="hud-left">
+      <span id="hud-level" class="hud-badge">第 1 关</span>
+      <span id="hud-rank" class="hud-badge rank">名次 -/10</span>
+    </div>
+    <div class="hud-center">
+      <div class="progress-track" aria-label="赛程进度">
+        <div id="progress-fill" class="progress-fill"></div>
+        <span id="progress-flag" class="progress-flag">🏁</span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <span id="hud-speed" class="hud-badge speed">0 km/h</span>
+      <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+      <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <canvas id="board" aria-label="赛车赛道。左右方向键变道，空格键释放氮气。"></canvas>
+
+    <aside id="rank-panel" class="rank-panel" aria-label="实时排名">
+      <div class="rank-line"></div>
+      <div id="rank-dots"></div>
+    </aside>
+
+    <div id="boost-hud" class="boost-hud" aria-live="polite">
+      <span class="boost-key">空格</span>
+      <div class="boost-bar"><div id="boost-fill" class="boost-fill"></div></div>
+      <span id="boost-label" class="boost-label">氮气就绪</span>
+    </div>
+    <div id="effect-hud" class="effect-hud" aria-live="polite"></div>
+
+    <div id="countdown-big" class="countdown-big" hidden></div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <div class="touch-controls" aria-hidden="false">
+      <button id="touch-left" class="touch-btn" type="button" aria-label="向左变道">◀</button>
+      <button id="touch-boost" class="touch-btn boost" type="button" aria-label="释放氮气">氮气</button>
+      <button id="touch-right" class="touch-btn" type="button" aria-label="向右变道">▶</button>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">赛车风云</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="save.js"></script>
+  <script src="art.js"></script>
+  <script src="scene.js"></script>
+  <script src="render.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
