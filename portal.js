@@ -41,6 +41,16 @@
     return el('div', { class: 'placeholder', style: `background: ${bg}` }, initial);
   }
 
+  // 与 tools/build.js 保持同一排序规则：新完成的游戏排在上面
+  function sortGames(list) {
+    return list.slice().sort((a, b) =>
+      (b.order || 0) - (a.order || 0) ||
+      String(b.createdAt || '').localeCompare(String(a.createdAt || '')) ||
+      String(b.updated || '').localeCompare(String(a.updated || '')) ||
+      String(a.id || '').localeCompare(String(b.id || ''))
+    );
+  }
+
   function renderCard(game) {
     const card = el('a', { class: 'card', href: game.url, role: 'listitem' });
     const screen = el('div', { class: 'screen' });
@@ -58,6 +68,11 @@
     if (game.desc) {
       info.appendChild(el('p', { class: 'desc' }, game.desc));
     }
+    if (game.createdAt) {
+      info.appendChild(el('div', { class: 'meta' },
+        el('span', { class: 'game-date', title: '游戏完成日期' }, `📅 ${game.createdAt}`)
+      ));
+    }
     if (game.tags && game.tags.length) {
       const tags = el('div', { class: 'tags' });
       for (const tag of game.tags) {
@@ -73,7 +88,7 @@
   function filterGames() {
     const query = search.value.toLowerCase().trim();
     const filtered = allGames.filter(g => {
-      const text = [g.title, g.desc, ...g.tags].join(' ').toLowerCase();
+      const text = [g.title, g.desc, ...(g.tags || [])].join(' ').toLowerCase();
       return text.includes(query);
     });
     grid.innerHTML = '';
@@ -86,7 +101,7 @@
       const res = await fetch('games.json');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      allGames = data.games || [];
+      allGames = sortGames(data.games || []);
       filterGames();
     } catch (err) {
       grid.innerHTML = '';

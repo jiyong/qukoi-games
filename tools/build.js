@@ -51,6 +51,21 @@ function latestMtime(dir) {
   return latest;
 }
 
+// 从 git 历史取日期（%cs 提交日期 YYYY-MM-DD），非 git 环境回退空串
+function gitDate(name, first) {
+  const args = first
+    ? ['log', '--diff-filter=A', '--format=%cs', '--', `games/${name}`]
+    : ['log', '-1', '--format=%cs', '--', `games/${name}`];
+  try {
+    const out = execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+    if (!first) return out;
+    const lines = out.split('\n').filter(Boolean);
+    return lines.length ? lines[lines.length - 1] : ''; // 首次提交在最后一行
+  } catch {
+    return '';
+  }
+}
+
 function capture(chrome, name, htmlFile) {
   const png = path.join(THUMB_DIR, `${name}.png`);
   const jpg = path.join(THUMB_DIR, `${name}.jpg`);
@@ -93,7 +108,11 @@ function main() {
     }
     const html = fs.readFileSync(htmlFile, 'utf8');
     const meta = readOverride(dir);
-    const updated = latestMtime(dir);
+    const mtimeDate = new Date(latestMtime(dir)).toISOString().slice(0, 10);
+    const gitFirst = gitDate(entry.name, true);
+    const gitLast = gitDate(entry.name, false);
+    const createdAt = meta.createdAt || gitFirst || mtimeDate; // 完成/开发时间
+    const updated = gitLast || mtimeDate;                     // 最近更新时间
     let thumb = meta.thumb ? `games/${entry.name}/${meta.thumb}` : existingThumb(entry.name);
     const thumbFile = thumb && path.join(ROOT, thumb);
     const stale = !thumb || (thumbFile && fs.statSync(thumbFile).mtimeMs < updated);
@@ -112,11 +131,18 @@ function main() {
       desc: meta.desc || pick(html, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i),
       tags: Array.isArray(meta.tags) ? meta.tags : [],
       thumb,
-      updated: new Date(updated).toISOString().slice(0, 10),
+      createdAt,
+      updated,
       order: Number.isFinite(meta.order) ? meta.order : 0,
     });
   }
-  games.sort((a, b) => b.order - a.order || b.updated.localeCompare(a.updated));
+  // 手动 order 置顶优先；其余按完成时间倒序（新游戏在上），再按更新时间、id 稳定兜底
+  games.sort((a, b) =>
+    b.order - a.order ||
+    b.createdAt.localeCompare(a.createdAt) ||
+    b.updated.localeCompare(a.updated) ||
+    a.id.localeCompare(b.id)
+  );
   const out = { generated: new Date().toISOString(), games };
   fs.writeFileSync(path.join(ROOT, 'games.json'), JSON.stringify(out, null, 2) + '\n');
   console.log(`[done] ${games.length} games -> games.json`);

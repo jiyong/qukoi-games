@@ -13,7 +13,7 @@ portal.js             读取 games.json 渲染卡片、搜索
 games.json            游戏清单（生成文件，不要手改）
 thumbs/               缩略图（生成文件）
 games/<id>/           每个游戏一个目录，入口必须是 index.html
-games/<id>/game.json  可选，覆盖首页上的标题、描述、标签
+games/<id>/game.json  可选，覆盖首页上的标题、描述、标签与完成日期
 tools/build.js        生成 games.json 和缩略图
 deploy/deploy.sh      服务器上的发布脚本
 deploy/nginx/         nginx server 配置
@@ -28,7 +28,7 @@ deploy/nginx/         nginx server 配置
 3. 可选：添加 `games/<id>/game.json`：
 
    ```json
-   { "title": "芽芽保卫战", "desc": "一句话介绍", "tags": ["塔防", "策略"], "order": 0 }
+   { "title": "芽芽保卫战", "desc": "一句话介绍", "tags": ["塔防", "策略"], "createdAt": "2026-11-08", "order": 0 }
    ```
 
    | 字段 | 说明 |
@@ -36,7 +36,8 @@ deploy/nginx/         nginx server 配置
    | `title` | 卡片标题，不填则取 `<title>` |
    | `desc` | 卡片描述，不填则取 `<meta name="description">` |
    | `tags` | 标签数组，参与首页搜索 |
-   | `order` | 排序权重，越大越靠前；相同时按更新日期倒序 |
+   | `createdAt` | 游戏完成/开发日期，`YYYY-MM-DD`；首页按它倒序排列，新游戏在最上面；不填则回退 git 首次提交日期 |
+   | `order` | 手动置顶权重，越大越靠前；默认 0，日常新增不用填，相同时按 `createdAt` 倒序 |
    | `thumb` | 自定义缩略图，相对游戏目录，例如 `"cover.jpg"`；填了就不再自动截图 |
 
 4. 运行构建命令（见下节），再提交推送。
@@ -240,7 +241,8 @@ chore: update games.json      # 构建产物更新
   "title": "游戏标题",        // string, 可选, 回退到 <title>
   "desc": "一句话介绍",       // string, 可选, 回退到 <meta description>
   "tags": ["分类1", "分类2"], // string[], 可选, 用于首页搜索过滤
-  "order": 0,                 // number, 可选, 默认 0, 越大越靠前
+  "createdAt": "2026-11-30",  // string, 可选, 完成日期 YYYY-MM-DD, 决定首页排序(新的在上), 缺省回退 git 首次提交日期
+  "order": 0,                 // number, 可选, 默认 0, 手动置顶权重, 越大越靠前
   "thumb": "cover.jpg"        // string, 可选, 相对游戏目录的路径;
                               // 设置后跳过自动截图
 }
@@ -248,7 +250,8 @@ chore: update games.json      # 构建产物更新
 
 - 文件必须是合法 JSON，解析失败时构建脚本会打印警告并使用 HTML 回退值。
 - `tags` 建议使用已有标签以保持首页筛选一致性。当前已用标签：休闲、反应、塔防、策略、益智、解谜、射击、闯关、消除。
-- `order` 仅在需要置顶或调整展示顺序时使用，日常新增保持默认 `0` 即可。
+- 首页默认按 `createdAt` 倒序（新完成的游戏在上），同一天再按最近更新时间、目录名兜底；`order` 仅在需要手动置顶时使用，日常新增保持默认 `0` 即可。
+- `createdAt` 也可以不填，构建脚本会尝试读取该目录的 git 首次提交日期；非 git 环境再回退文件修改时间。
 
 ### 浏览器兼容目标
 
