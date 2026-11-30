@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="敌人四面来袭！机枪连射、火炮范围轰炸、绝技全屏清场，守住中心阵地连过 9 关。">
+  <title>阵地保卫战</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 关</span>
+    <span id="hud-enemies" class="hud-badge enemies">剩余敌人 0</span>
+    <span id="hud-towers" class="hud-badge towers">🛡 塔 4/4</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" aria-label="阵地战场。点击炮塔选中，按 1、2 为选中塔切换机枪或火炮，点击空地由火炮塔开炮，Q 切换选中塔，3 或空格释放绝技。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="weapon-bar" role="group" aria-label="武器切换">
+      <button id="w-gun" class="weapon-btn selected" type="button">
+        <span class="w-icon">🔫</span>
+        <span class="w-name">机枪塔</span>
+        <span class="w-key">1</span>
+        <span class="w-tip">选中塔装配·自动锁敌</span>
+      </button>
+      <button id="w-cannon" class="weapon-btn" type="button">
+        <span class="w-icon">💣</span>
+        <span class="w-name">火炮塔</span>
+        <span class="w-key">2</span>
+        <span class="w-cd-mask"><i id="cannon-cd"></i></span>
+        <span class="w-tip">选中塔装配·点空地开炮</span>
+      </button>
+      <button id="w-ult" class="weapon-btn ult" type="button">
+        <span class="w-icon">💥</span>
+        <span class="w-name">绝技</span>
+        <span class="w-key">3/空格</span>
+        <span class="w-cd-mask"><i id="ult-cd"></i></span>
+        <span class="w-tip">全屏清场·长冷却</span>
+      </button>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">阵地保卫战</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="save.js"></script>
+  <script src="art.js"></script>
+  <script src="scene.js"></script>
+  <script src="render.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>

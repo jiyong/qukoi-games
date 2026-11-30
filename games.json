@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T05:43:34.397Z",
+  "generated": "2026-11-29T12:52:58.545Z",
   "games": [
     {
       "id": "dadishu",
@@ -118,6 +118,20 @@
         "策略"
       ],
       "thumb": "thumbs/yayabaoweizhan.jpg",
+      "updated": "2026-11-29",
+      "order": 0
+    },
+    {
+      "id": "zhendibaoweizhan",
+      "url": "games/zhendibaoweizhan/",
+      "title": "阵地保卫战",
+      "desc": "敌人四面来袭！机枪连射、火炮范围轰炸、绝技全屏清场，守住中心阵地连过 9 关。",
+      "tags": [
+        "塔防",
+        "射击",
+        "策略"
+      ],
+      "thumb": "thumbs/zhendibaoweizhan.jpg",
       "updated": "2026-11-29",
       "order": 0
     }
