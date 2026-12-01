@@ -1,6 +1,21 @@
 {
-  "generated": "2026-11-30T00:55:25.311Z",
+  "generated": "2026-12-01T13:45:57.663Z",
   "games": [
+    {
+      "id": "daniao",
+      "url": "games/daniao/",
+      "title": "方块打鸟",
+      "desc": "点哪里打哪里！方块永久拥有、五级升级，满级部署地面迷你炮自动直射，拦截高空巡航俯冲的鸟群，守住营地连过 5 关。",
+      "tags": [
+        "射击",
+        "塔防",
+        "闯关"
+      ],
+      "thumb": "thumbs/daniao.jpg",
+      "createdAt": "2026-12-01",
+      "updated": "2026-12-01",
+      "order": 0
+    },
     {
       "id": "zhendibaoweizhan",
       "url": "games/zhendibaoweizhan/",
@@ -28,7 +43,7 @@
       ],
       "thumb": "thumbs/saiche.jpg",
       "createdAt": "2026-11-29",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -42,7 +57,7 @@
       ],
       "thumb": "thumbs/junqi.jpg",
       "createdAt": "2026-11-28",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -57,7 +72,7 @@
       ],
       "thumb": "thumbs/nongtian.jpg",
       "createdAt": "2026-11-28",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -72,7 +87,7 @@
       ],
       "thumb": "thumbs/saibotangfangxian.jpg",
       "createdAt": "2026-11-27",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -86,7 +101,7 @@
       ],
       "thumb": "thumbs/dadishu.jpg",
       "createdAt": "2026-11-08",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -100,7 +115,7 @@
       ],
       "thumb": "thumbs/yayabaoweizhan.jpg",
       "createdAt": "2026-11-08",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -114,7 +129,7 @@
       ],
       "thumb": "thumbs/huarongdao.jpg",
       "createdAt": "2026-11-02",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -128,7 +143,7 @@
       ],
       "thumb": "thumbs/kongzhanyinghao.jpg",
       "createdAt": "2026-11-02",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     },
     {
@@ -142,7 +157,7 @@
       ],
       "thumb": "thumbs/xiaoxiaole.jpg",
       "createdAt": "2026-11-02",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "order": 0
     }
   ]

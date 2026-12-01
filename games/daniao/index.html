@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="鼠标点哪里方块就飞到哪里！木石铁钢晶五类方块永久拥有、可升 3 级，满级还能部署地面迷你炮自动直射，拦截巡航俯冲的鸟群、守住营地连过 5 关。">
+  <title>方块打鸟</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪨</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 关</span>
+    <span id="hud-coins" class="hud-badge">🪙 0</span>
+    <span id="hud-base" class="hud-badge">🏰 100</span>
+    <span id="hud-remain" class="hud-badge">🐦 剩余 0</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-shop" class="icon-btn" type="button" aria-label="打开商店">🛒</button>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" aria-label="方块打鸟战场。点击或触摸战场，方块即从发射台直线飞向所点位置；数字键切换手持方块，B 打开商店，P 暂停。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="dock" id="dock" role="group" aria-label="已拥有的方块，点击切换当前手持方块"></div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">方块打鸟</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="save.js"></script>
+  <script src="art.js"></script>
+  <script src="scene.js"></script>
+  <script src="render.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
