@@ -1,0 +1,303 @@
+/* 雪原炮击样式：冰原蓝白 UI + 火焰橙强调 */
+:root {
+  --bg: #0f1b2d;
+  --panel: #1b2c44;
+  --panel-2: #27405f;
+  --line: #3d5a80;
+  --text: #eef4fb;
+  --muted: #a9bcd4;
+  --accent: #fb923c;
+  --ice: #7dd3fc;
+  --red: #ef4444;
+  --green: #4ade80;
+  --radius: 14px;
+  --shadow: 0 12px 36px rgba(0, 0, 0, .45);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}
+body { display: flex; flex-direction: column; }
+button { font-family: inherit; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- HUD ---------- */
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0)) 10px 8px;
+  background: linear-gradient(180deg, #20374f, #0f1b2d);
+  border-bottom: 1px solid var(--line);
+  z-index: 5;
+}
+.hud-spacer { flex: 1; }
+.hud-badge {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hud-badge#hud-score { color: var(--accent); }
+.hud-badge#hud-remain { color: var(--ice); }
+.hud-badge.warn { color: #fca5a5; border-color: #7f1d1d; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+}
+.icon-btn:active:not(:disabled) { transform: scale(.95); }
+
+/* ---------- 战场 ---------- */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  gap: 8px;
+}
+.board-wrap {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: 720 / 820;
+  height: 100%;
+  max-width: 100%;
+  position: relative;
+}
+#board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  touch-action: none;
+  cursor: crosshair;
+  background: #dbeafe;
+}
+
+.toast {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(15, 27, 45, .92);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: all .25s ease;
+  white-space: nowrap;
+  max-width: 94%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- 武器栏 ---------- */
+.weapon-bar {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 620px;
+}
+.w-item {
+  position: relative;
+  flex: 1;
+  min-height: 58px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  text-align: left;
+}
+.w-item:active { transform: scale(.97); }
+.w-item b { font-size: 14px; }
+.w-item small { color: var(--muted); font-size: 11px; }
+.w-item kbd {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-family: inherit;
+}
+.w-item.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(251, 146, 60, .35) inset;
+  background: linear-gradient(180deg, #33496b, #27405f);
+}
+.w-cd {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, .62);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  pointer-events: none;
+  transition: transform .08s linear;
+}
+
+/* ---------- 动物图例 ---------- */
+.legend {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 620px;
+  min-height: 48px;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.legend-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: 12px;
+}
+.legend-item b { font-size: 13px; }
+.legend-item small { color: var(--muted); font-size: 10px; }
+
+/* ---------- 弹窗 ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 15, 26, .8);
+  backdrop-filter: blur(3px);
+  z-index: 20;
+}
+.overlay.show { display: flex; }
+.card {
+  width: min(640px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 22px calc(18px + env(safe-area-inset-bottom, 0));
+}
+.card h2 { margin: 0 0 14px; font-size: 22px; text-align: center; }
+.ov-text { margin: 6px 0; line-height: 1.6; font-size: 14px; }
+.ov-sub { margin: 6px 0; color: var(--muted); font-size: 13px; text-align: center; }
+
+.btn {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #1a1206; }
+.ov-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+
+.controls-guide {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--panel-2);
+  border-radius: 12px;
+}
+.guide-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.guide-key {
+  min-width: 92px;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .3);
+  border: 1px solid var(--line);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.guide-desc { color: var(--muted); }
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.level-card {
+  min-height: 92px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 8px;
+}
+.level-card:active { transform: scale(.96); }
+.level-card:disabled { opacity: .45; cursor: not-allowed; }
+.level-no { font-size: 22px; font-weight: 900; }
+.level-name { font-size: 12px; color: var(--muted); }
+.level-brief { font-size: 10px; color: var(--ice); text-align: center; line-height: 1.4; }
+
+.result-title { font-size: 19px; font-weight: 800; text-align: center; color: var(--green); }
+.result-title.lose { color: var(--red); }
+
+@media (max-width: 480px) {
+  .hud { gap: 6px; padding: calc(6px + env(safe-area-inset-top, 0)) 8px 6px; }
+  .hud-badge { padding: 5px 7px; font-size: 12px; }
+  .legend-item { padding: 5px 6px; }
+  .w-item { padding: 6px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

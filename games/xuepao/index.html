@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="雪地里操控加农炮阻击冲锋的动物！点击自动锁定最近目标，雪球速射、火焰喷射留火灼烧、火焰炸弹范围爆炸，火区持续 5 秒；守住 10 血木屋连过 7 关，后三关迎战会召唤援兵的雪怪 Boss。">
+  <title>雪原炮击</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+  <link rel="stylesheet" href="style.css?v=20261203b">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 关</span>
+    <span id="hud-score" class="hud-badge">⭐ 0</span>
+    <span id="hud-cabin" class="hud-badge">🏚️ 10</span>
+    <span id="hud-remain" class="hud-badge">🐾 剩余 0</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" aria-label="雪原炮击战场。点击或按住画面，加农炮自动瞄准最近的动物开火，数字键 1、2、3 切换雪球、火焰喷射与火焰炸弹，P 暂停。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="weapon-bar" role="group" aria-label="弹药切换">
+      <button id="w-snowball" class="w-item active" type="button" aria-label="雪球，快捷键 1">
+        <span class="w-cd" aria-hidden="true"></span>
+        <b>☃️ 雪球</b><small>无填装 · 远射程</small><kbd>1</kbd>
+      </button>
+      <button id="w-flame" class="w-item" type="button" aria-label="火焰喷射，快捷键 2">
+        <span class="w-cd" aria-hidden="true"></span>
+        <b>🔥 火焰喷射</b><small>高伤 · 留火 5 秒</small><kbd>2</kbd>
+      </button>
+      <button id="w-bomb" class="w-item" type="button" aria-label="火焰炸弹，快捷键 3">
+        <span class="w-cd" aria-hidden="true"></span>
+        <b>💣 火焰炸弹</b><small>范围爆炸 · 留火</small><kbd>3</kbd>
+      </button>
+    </div>
+
+    <div class="legend" role="group" aria-label="动物说明">
+      <span class="legend-item"><b>🐇 野兔</b><small>普通 · 几发带走</small></span>
+      <span class="legend-item"><b>🦊 雪狐</b><small>速度极快</small></span>
+      <span class="legend-item"><b>🐗 野猪</b><small>厚血难打</small></span>
+      <span class="legend-item"><b>🦍 雪怪</b><small>Boss · 会召唤</small></span>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">雪原炮击</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js?v=20261203b"></script>
+  <script src="engine.js?v=20261203b"></script>
+  <script src="save.js?v=20261203b"></script>
+  <script src="art.js?v=20261203b"></script>
+  <script src="scene.js?v=20261203b"></script>
+  <script src="render.js?v=20261203b"></script>
+  <script src="audio.js?v=20261203b"></script>
+  <script src="ui.js?v=20261203b"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
