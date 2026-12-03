@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="自由移动路障在 5 条车道全屏拦车！每 6 次撞击爆炸清空相邻三道（重型车也能直接炸掉），两次爆炸路障消失 2 秒后恢复；轿车、快车、重型车三种来车，守住楼房连过 6 关。">
+  <title>路障拦截车</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚧</text></svg>">
+  <link rel="stylesheet" href="style.css?v=20261203">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 关</span>
+    <span id="hud-score" class="hud-badge">⭐ 0</span>
+    <span id="hud-building" class="hud-badge">🏢 10</span>
+    <span id="hud-remain" class="hud-badge">🚗 剩余 0</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" aria-label="路障拦截车战场。移动鼠标或手指即可带路障在整个画面内自由移动挡车，方向键或 W、A、S、D 也可移动，P 暂停。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="legend" role="group" aria-label="车辆说明">
+      <span class="legend-item"><b>🚗 轿车</b><small>一撞即毁 · 10 分</small></span>
+      <span class="legend-item"><b>🏎️ 快车</b><small>速度更快 · 15 分</small></span>
+      <span class="legend-item"><b>🚛 重型车</b><small>连撞 3 下 · 30 分</small></span>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">路障拦截车</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js?v=20261203"></script>
+  <script src="engine.js?v=20261203"></script>
+  <script src="save.js?v=20261203"></script>
+  <script src="art.js?v=20261203"></script>
+  <script src="scene.js?v=20261203"></script>
+  <script src="render.js?v=20261203"></script>
+  <script src="audio.js?v=20261203"></script>
+  <script src="ui.js?v=20261203"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
