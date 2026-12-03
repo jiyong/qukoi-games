@@ -1,6 +1,36 @@
 {
-  "generated": "2026-12-01T13:45:57.663Z",
+  "generated": "2026-12-03T13:32:46.804Z",
   "games": [
+    {
+      "id": "xuepao",
+      "url": "games/xuepao/",
+      "title": "雪原炮击",
+      "desc": "雪地里操控加农炮阻击冲锋动物！点击自动锁定最近目标，雪球速射远射、火焰喷射高伤留火、火焰炸弹范围爆炸并留火，火区持续 5 秒；守住 10 血木屋连过 7 关，后三关迎战会召唤援兵的雪怪 Boss。",
+      "tags": [
+        "射击",
+        "塔防",
+        "闯关"
+      ],
+      "thumb": "thumbs/xuepao.jpg",
+      "createdAt": "2026-12-03",
+      "updated": "2026-12-03",
+      "order": 0
+    },
+    {
+      "id": "luzhang",
+      "url": "games/luzhang/",
+      "title": "路障拦截车",
+      "desc": "自由移动路障在 5 条车道全屏拦车！每 6 次撞击爆炸清空相邻三道（重型车也能直接炸掉），两次爆炸路障消失 2 秒后恢复；轿车、快车、重型车三种来车，守住楼房连过 6 关。",
+      "tags": [
+        "休闲",
+        "反应",
+        "闯关"
+      ],
+      "thumb": "thumbs/luzhang.jpg",
+      "createdAt": "2026-12-02",
+      "updated": "2026-12-03",
+      "order": 0
+    },
     {
       "id": "daniao",
       "url": "games/daniao/",

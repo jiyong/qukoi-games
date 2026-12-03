@@ -53,7 +53,7 @@ node tools/build.js --force   # 强制重新截取全部缩略图
 node tools/build.js --no-shots  # 只更新 games.json，不截图
 ```
 
-截图规则：游戏目录里任何文件比现有缩略图新，就会重新截图。截图用 Chrome 无头模式 1280×800 打开游戏首屏，再用 `sips` 压缩成最长边 720px 的 JPG 放到 `thumbs/<id>.jpg`。Chrome 不在默认位置时，用 `CHROME_PATH=/path/to/chrome node tools/build.js` 指定。
+截图规则：游戏目录里任何文件比现有缩略图新，就会重新截图。截图通过 CDP 驱动一个 Chrome 无头实例（1280×800）：打开游戏后自动关闭开场弹层、向画布注入模拟鼠标并补发 Enter 确认键，等待约 5 秒进入实战画面再截屏，最后用 `sips` 压缩成最长边 720px 的 JPG 放到 `thumbs/<id>.jpg`；CDP 不可用时回退为普通首屏截图。全程只用 Node 内置模块，无额外依赖。Chrome 不在默认位置时，用 `CHROME_PATH=/path/to/chrome node tools/build.js` 指定。
 
 本地预览：
 
@@ -214,11 +214,12 @@ test('初始状态正确', () => {
 
 ### 截图友好
 
-构建工具会用 Chrome 无头模式在 1280×800 视口截取游戏首屏作为缩略图。为了让自动截图好看：
+构建工具会用 Chrome 无头模式（CDP 远程调试）进入实战对局后截图，目标是让列表卡片直接呈现玩法画面而不是开场菜单。为了让自动截图好看：
 
-- 首屏应展示游戏主界面或有吸引力的开始画面，不要只显示纯色加载页。
-- 如果有异步加载，确保在 4 秒内（`--virtual-time-budget=4000`）渲染出有意义的内容。
-- 如果默认首屏不适合做封面，在 `game.json` 里指定 `"thumb": "cover.jpg"` 并提供一张手动制作的 16:10 封面图。
+- 开场弹层使用 `.overlay`（隐藏时加 `.hidden` 或移除 `.show`）与语义化 `<button>`，主操作按钮带 `.btn-primary`，引导脚本会自动逐层点击进入对局。
+- 画布交互同时兼容 `pointermove/pointerdown` 与 `mousemove/mousedown`；canvas 内绘制的开始菜单应支持 Enter 或 Space 确认（引导会补发按键）。
+- 进入对局后即使没有玩家输入，也应在 5 秒内出现有意义的动态画面（来车、敌人、棋盘等），不要停在纯色等待页。
+- 实战画面确实不适合做封面时，可在 `game.json` 里指定 `"thumb": "cover.jpg"` 提供手动制作的 16:10 封面图，构建时将跳过自动截图。
 
 ### Commit 规范
 
