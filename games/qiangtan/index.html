@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="第一人称滩头防御：移动准星手动瞄准，重机枪无限弹药但会过热，火箭筒范围爆破克制坦克与登陆艇，凌空击爆敌弹守住 100 血碉堡，连过 7 波陆空联合进攻。">
+  <title>抢滩登陆战</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
+  <link rel="stylesheet" href="style.css?v=20261205">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 波</span>
+    <span id="hud-score" class="hud-badge">⭐ 0</span>
+    <span id="hud-bunker" class="hud-badge">🛡️ 100</span>
+    <span id="hud-remain" class="hud-badge">🎯 剩余 0</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" aria-label="抢滩登陆战战场。移动鼠标或手指控制准星，按住开火，数字键 1、2 切换重机枪与火箭筒，P 暂停。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="weapon-bar" role="group" aria-label="武器切换">
+      <button id="w-mg" class="w-item active" type="button" aria-label="重机枪，快捷键 1，连续射击会过热">
+        <b>🔫 重机枪</b>
+        <small>无限弹药 · 过热卡壳</small>
+        <span class="heat-row">
+          <span class="heat-track"><i id="heat-fill"></i></span>
+          <span id="heat-text">热量</span>
+        </span>
+        <kbd>1</kbd>
+      </button>
+      <button id="w-rpg" class="w-item" type="button" aria-label="火箭筒，快捷键 2，每关 18 发">
+        <span class="w-cd" aria-hidden="true"></span>
+        <b>🚀 火箭筒</b>
+        <small>范围爆炸 · 克制装甲</small>
+        <span class="rpg-ammo" id="rpg-count">×18</span>
+        <kbd>2</kbd>
+      </button>
+    </div>
+
+    <div class="legend" role="group" aria-label="敌军说明">
+      <span class="legend-item"><b>🪖 步兵</b><small>冲滩 · 步枪射击</small></span>
+      <span class="legend-item"><b>⚓ 登陆艇</b><small>靠岸 · 放出步兵</small></span>
+      <span class="legend-item"><b>🚜 坦克</b><small>厚甲 · 炮火猛</small></span>
+      <span class="legend-item"><b>✈️ 战机</b><small>凌空 · 投弹</small></span>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">抢滩登陆战</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js?v=20261205"></script>
+  <script src="engine.js?v=20261205"></script>
+  <script src="save.js?v=20261205"></script>
+  <script src="art.js?v=20261205"></script>
+  <script src="scene.js?v=20261205"></script>
+  <script src="render.js?v=20261205"></script>
+  <script src="audio.js?v=20261205"></script>
+  <script src="ui.js?v=20261205"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
