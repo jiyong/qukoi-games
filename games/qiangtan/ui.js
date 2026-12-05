@@ -125,8 +125,8 @@
     const guide = el('div', 'controls-guide');
     [['🎯 手动瞄准', '移动鼠标或手指控制准星，按住即可连续开火'],
      ['🔫 重机枪', '无限弹药、射速快，但持续射击会过热卡壳，需松手降温'],
-     ['🚀 火箭筒', '每关 18 发，高伤范围爆炸，专克坦克与登陆艇，数字键 2 切换'],
-     ['🛡️ 守住碉堡', '碉堡 100 血；飞来的子弹炮弹都能凌空击爆，扣完即失败']].forEach(([k, v]) => {
+     ['🚀 火箭筒', '弹药无限、0.9 秒装填一发，高伤范围爆炸，专克坦克与登陆艇，数字键 2 切换'],
+     ['🛡️ 守住碉堡', '碉堡 120 血；飞来的子弹炮弹都能凌空击爆，扣完即失败']].forEach(([k, v]) => {
       const row = el('div', 'guide-row');
       row.append(el('kbd', 'guide-key', k), el('span', 'guide-desc', v));
       guide.append(row);
@@ -184,7 +184,7 @@
         ? el('p', 'ov-sub', '登陆艇会靠岸放下步兵，优先在海上击沉它，可以一石四鸟。')
         : levelId < 5
           ? el('p', 'ov-sub', '坦克厚甲机枪难啃、战机会凌空投弹：按 2 切火箭筒，两发一辆坦克，也能凌空打爆炸弹。')
-          : el('p', 'ov-sub', '饱和进攻：火箭优先留给坦克，敌弹成群时朝弹群开火箭，步兵贴近了再用机枪清扫。');
+          : el('p', 'ov-sub', '饱和进攻：火箭优先招呼坦克与扎堆敌群，敌弹成群时朝弹群开火箭凌空引爆，步兵贴近了再用机枪清扫。');
     openOverlay(`第 ${levelId} 波`, [
       el('p', 'ov-sub', `来袭构成：${D.levelBrief(lv)}（共 ${D.levelTotal(lv)} 个目标，不含登陆艇载兵）`),
       note
@@ -329,7 +329,7 @@
     dom.level.textContent = `第 ${s.level} 波`;
     dom.score.textContent = `⭐ ${s.score}`;
     dom.bunker.textContent = `🛡️ ${Math.max(0, s.bunkerHp)}`;
-    dom.bunker.classList.toggle('warn', s.bunkerHp <= 30);
+    dom.bunker.classList.toggle('warn', s.bunkerHp <= s.maxBunkerHp * 0.3);
     dom.remain.textContent = s.phase === 'playing' ? `🎯 剩余 ${game.enemiesRemaining()}` : '准备中';
 
     const ratio = s.heat / CFG.HEAT.max;
@@ -338,8 +338,9 @@
     dom.heatText.textContent = s.overheated ? '过热！' : '热量';
     dom.weapons.mg.classList.toggle('overheated', s.overheated);
 
-    dom.rpgCount.textContent = `×${s.rockets}`;
-    dom.weapons.rpg.classList.toggle('empty', s.rockets <= 0);
+    const infiniteRpg = !Number.isFinite(s.rockets);
+    dom.rpgCount.textContent = infiniteRpg ? '无限' : `×${s.rockets}`;
+    dom.weapons.rpg.classList.toggle('empty', !infiniteRpg && s.rockets <= 0);
     const w = D.WEAPONS.rpg;
     const cdRatio = s.weapon === 'rpg' && s.cdLeft > 0 ? Math.min(1, s.cdLeft / w.cooldown) : 0;
     dom.weapons.rpg.querySelector('.w-cd').style.transform = `scaleY(${cdRatio})`;

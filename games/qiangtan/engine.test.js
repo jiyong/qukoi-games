@@ -48,11 +48,11 @@ function inject(g, type, opts = {}) {
   return e;
 }
 
-test('初始状态：100 血碉堡、机枪在手、热量为 0、火箭 12 发', () => {
+test('初始状态：120 血碉堡、机枪在手、热量为 0、火箭弹药无限', () => {
   const { g } = newGame();
   g.startLevel(1);
   assert.equal(g.state.phase, 'ready');
-  assert.equal(g.state.bunkerHp, 100);
+  assert.equal(g.state.bunkerHp, CFG.BUNKER.hp);
   assert.equal(g.state.weapon, 'mg');
   assert.equal(g.state.heat, 0);
   assert.equal(g.state.overheated, false);
@@ -92,7 +92,7 @@ test('机枪热量打满后过热锁定，散热到阈值前无法继续开火',
     if (g.fire()) shots += 1;
     wait(g, WEAPONS.mg.cooldown);
   }
-  assert.ok(g.state.heat > CFG.HEAT.coolResume);   // 触发瞬间积满 100，随后已开始缓慢回落
+  assert.ok(g.state.heat > CFG.HEAT.coolResume);   // 触发瞬间积满热量上限，随后已开始缓慢回落
   assert.ok(events.some(([t]) => t === 'overheat'));
   assert.equal(g.fire(), false);            // 过热锁定
   // 持续散热但未降到 coolResume 前依旧锁定
@@ -103,22 +103,25 @@ test('机枪热量打满后过热锁定，散热到阈值前无法继续开火',
   assert.equal(g.state.overheated, false);
   assert.ok(events.some(([t]) => t === 'coolReady'));
   assert.equal(g.fire(), true);
-  assert.ok(shots >= 13);
+  assert.ok(shots >= 28, `连射应可持续约 34 发才过热，实际 ${shots}`);
 });
 
-test('火箭筒开火消耗弹药，弹药打光后拒绝发射；切换武器有事件', () => {
+test('火箭筒弹药无限：连续发射 30 发后仍可开火且弹药数保持 Infinity；切换武器有事件', () => {
   const { g, events } = newGame();
   start(g);
   assert.equal(g.selectWeapon('rpg'), true);
   assert.ok(events.some(([t]) => t === 'weaponSwitch'));
-  for (let i = 0; i < CFG.RPG_AMMO; i++) {
+  for (let i = 0; i < 30; i++) {
     assert.equal(g.fire(), true);
-    wait(g, WEAPONS.rpg.cooldown);
+    wait(g, WEAPONS.rpg.cooldown + 1 / 60);  // 多走一个 tick，抵消步进浮点残留
   }
-  assert.equal(g.state.rockets, 0);
-  assert.equal(g.fire(), false);
-  // 切回机枪仍可射击
+  assert.equal(g.state.rockets, CFG.RPG_AMMO);
+  assert.ok(Number.isFinite(g.state.rockets) === false);
+  wait(g, WEAPONS.rpg.cooldown + 1 / 60);
+  assert.equal(g.fire(), true);             // 无限弹药不会拒绝发射
+  // 切回机枪仍可射击（两种武器共用全局冷却，需等上一发火箭的装填走完）
   g.selectWeapon('mg');
+  wait(g, WEAPONS.rpg.cooldown + 1 / 60);
   assert.equal(g.fire(), true);
 });
 
@@ -246,7 +249,8 @@ test('战机凌空投弹，飞出画面后计逃逸且不再驻场', () => {
 test('碉堡血量扣完即失败', () => {
   const { g } = newGame();
   start(g);
-  for (let i = 0; i < 6; i++) {
+  const shotsNeeded = Math.ceil(CFG.BUNKER.hp / 18);
+  for (let i = 0; i < shotsNeeded; i++) {
     g.state.enemyShots.push({
       id: ++g.state._seq, kind: 'shell', x: 360, y: 700 - i,
       vx: 0, vy: 600, r: 8, damage: 18, dead: false
@@ -288,7 +292,7 @@ test('retry 完整重置本关状态并补满火箭', () => {
   assert.equal(g.state.rockets, CFG.RPG_AMMO);
   assert.equal(g.state.heat, 0);
   assert.equal(g.state.overheated, false);
-  assert.equal(g.state.bunkerHp, 100);
+  assert.equal(g.state.bunkerHp, CFG.BUNKER.hp);
   assert.equal(g.state.enemies.length, 0);
   assert.equal(g.state.schedule.length, D.levelTotal(LEVELS[2]));
 });
@@ -326,30 +330,34 @@ function autoPlay(seed, levelId) {
     const incoming = threats.sort((a, b) => b.y - a.y)[0];
     if (decide <= 0) {
       decide = 0.05;
+      // 两种武器共用全局冷却：火箭开火后 0.9s 机枪也被锁，因此火箭只留给机枪啃不动的
+      // 高价值目标（海上登陆艇、坦克、3 枚以上弹群）；步兵与飞机一律机枪持续输出
+      let wantRpg = false;
+      const jitter = (seed % 7) - 3;
+      const alive = s.enemies.filter(e => !e.dead);
+      const infantry = alive.filter(e => e.type === 'infantry')
+        .sort((a, b) => b.y - a.y);
       if (incoming) {
-        // 多枚敌弹同时压境时，用火箭在弹群中凌空引爆
-        if (threats.length >= 3 && s.rockets > 2) {
-          game.selectWeapon('rpg');
-          game.setAim(incoming.x, incoming.y - 30);
-        } else {
-          game.selectWeapon('mg');
-          game.setAim(incoming.x + (seed % 5 - 2), incoming.y);
-        }
+        wantRpg = threats.length >= 3;      // 弹群才值得一发火箭，单枚机枪点爆
+        game.setAim(incoming.x, incoming.y + (wantRpg ? -30 : (seed % 5 - 2)));
       } else {
-        const t = game.nearestThreat();
-        if (t) {
-          const jitter = (seed % 7) - 3;
-          const tanksLeft = s.enemies.filter(e => e.type === 'tank').length;
-          const clustered = s.enemies.filter(e =>
-            Math.hypot(e.x - t.x, e.y - t.y) < WEAPONS.rpg.blastRadius).length;
-          // 火箭优先保证坦克（每辆 2 发），有富余再沉登陆艇 / 炸步兵群
-          if (t.type === 'tank' && s.rockets >= 2) game.selectWeapon('rpg');
-          else if (t.type === 'craft' && s.rockets > tanksLeft * 2) game.selectWeapon('rpg');
-          else if (t.type === 'infantry' && clustered >= 3 && s.rockets > 4) game.selectWeapon('rpg');
-          else game.selectWeapon('mg');
-          game.setAim(t.x + jitter, t.y + jitter * 0.4);
+        const plane = alive.find(e => e.type === 'plane' && !e.dropped);
+        const craft = alive.find(e => e.type === 'craft' && e.mode !== 'retreat');
+        const tank = alive.find(e => e.type === 'tank');
+        const rpgTarget = craft || tank;    // 击沉登陆艇从源头少放 4 个步兵，其次打坦克
+        if (plane && infantry.filter(e => e.y > 620).length < 2) {
+          // 战机窗口短，前沿无步兵压力时用机枪打提前量弹幕
+          game.setAim(plane.x + plane.dir * 140 + jitter * 4, plane.y);
+        } else if (rpgTarget && s.cdLeft <= 0) {
+          wantRpg = true;
+          game.setAim(rpgTarget.x + jitter, rpgTarget.y + jitter * 0.4);
+        } else {
+          // 机枪扫最靠前的步兵，不把子弹浪费在装甲减伤目标上
+          const mgTarget = infantry[0] || game.nearestThreat();
+          if (mgTarget) game.setAim(mgTarget.x + jitter, mgTarget.y + jitter * 0.4);
         }
       }
+      game.selectWeapon(wantRpg && s.cdLeft <= 0 ? 'rpg' : 'mg');
       game.fire();
     }
     game.tick(STEP);

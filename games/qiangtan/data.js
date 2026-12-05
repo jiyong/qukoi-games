@@ -12,10 +12,11 @@
     TANK_STOP_Y: 690,        // 坦克炮火阵地停止线
     MUZZLE: { x: 360, y: 838 }, // 玩家火力点（画布底缘中央的工事枪架）
     AIM_BOUNDS: { minX: 24, maxX: 696, minY: 92, maxY: 778 },
-    BUNKER: { hp: 100 },
+    BUNKER: { hp: 120 },
     // 机枪热量：连发积热，打满强制冷却，降到 coolResume 才能再开火
-    HEAT: { max: 100, perShot: 7, coolRate: 44, coolResume: 40, startOver: 0 },
-    RPG_AMMO: 18,             // 每关火箭弹补给，关卡开始补满
+    // 上限 120：持续连射约 2.4s（34 发）才过热（旧版约 1.8s）；卡壳恢复约 1.4s，与旧版接近
+    HEAT: { max: 120, perShot: 7, coolRate: 50, coolResume: 48, startOver: 0 },
+    RPG_AMMO: Infinity,       // 火箭筒弹药无限，关卡开始重置为 Infinity
     INTERCEPT_REWARD: 5,      // 击落敌弹/炮弹/炸弹的得分
     ENEMY_SHOT: { bulletSpeed: 330, shellSpeed: 268, bombSpeed: 300 }
   };
@@ -57,7 +58,7 @@
     }
   };
 
-  // 两种武器：机枪无限弹药但会过热；火箭筒有限弹药、高伤范围爆炸，克制装甲与集群
+  // 两种武器：机枪无限弹药但会过热；火箭筒同样弹药无限、靠 0.9s 装填节奏限制射速，高伤范围爆炸克制装甲与集群
   const WEAPONS = {
     mg: {
       id: 'mg', name: '重机枪', key: '1',
@@ -88,7 +89,7 @@
     { id: 4, speedMul: 1.16, gap: [1.2, 1.9], mix: { infantry: 16, craft: 2, tank: 3, plane: 2 } },
     { id: 5, speedMul: 1.22, gap: [1.1, 1.75], mix: { infantry: 18, craft: 2, tank: 4, plane: 3 } },
     { id: 6, speedMul: 1.27, gap: [0.95, 1.6], mix: { infantry: 20, craft: 3, tank: 5, plane: 4 } },
-    { id: 7, speedMul: 1.33, gap: [0.8, 1.4], mix: { infantry: 24, craft: 3, tank: 6, plane: 5 } }
+    { id: 7, speedMul: 1.33, gap: [0.95, 1.5], mix: { infantry: 20, craft: 3, tank: 6, plane: 5 } }
   ];
 
   function levelTotal(lv) {
