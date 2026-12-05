@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="逆向推箱子：箱子卡在仓库死角，抓住拉环把它们一个个拖出来送上传送带。木箱可推可拉、铁箱只能拉，避开单向门与裂纹砖，10 关递进解谜，支持无限撤销与三星挑战。">
+  <title>逆向推箱子</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+  <link rel="stylesheet" href="style.css?v=20261205-1">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 关</span>
+    <span id="hud-name" class="hud-badge hud-name">死角拔萝卜</span>
+    <span id="hud-steps" class="hud-badge">步数 0</span>
+    <span id="hud-par" class="hud-badge">三星 ≤0</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-flip" class="icon-btn" type="button" aria-label="交换左右手按键布局">✋</button>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board" aria-label="逆向推箱子棋盘。方向键移动，按住空格抓取箱子后后退拉动，Z 撤销，R 重置。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="touch-zone" role="group" aria-label="触屏操作区">
+      <div class="dpad" role="group" aria-label="方向键">
+        <button class="t-btn t-up" data-dir="up" type="button" aria-label="向上移动">▲</button>
+        <button class="t-btn t-left" data-dir="left" type="button" aria-label="向左移动">◀</button>
+        <button class="t-btn t-down" data-dir="down" type="button" aria-label="向下移动">▼</button>
+        <button class="t-btn t-right" data-dir="right" type="button" aria-label="向右移动">▶</button>
+      </div>
+      <div class="actions" role="group" aria-label="功能键">
+        <button id="btn-undo-t" class="t-btn small" type="button" aria-label="撤销一步（Z）">↩︎</button>
+        <button id="btn-grab" class="grab-btn" type="button" aria-label="按住抓取箱子，配合方向键拉动">抓</button>
+        <button id="btn-reset-t" class="t-btn small" type="button" aria-label="重置本关（R）">🔄</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">逆向推箱子</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js?v=20261205-1"></script>
+  <script src="engine.js?v=20261205-1"></script>
+  <script src="save.js?v=20261205-1"></script>
+  <script src="art.js?v=20261205-1"></script>
+  <script src="scene.js?v=20261205-1"></script>
+  <script src="render.js?v=20261205-1"></script>
+  <script src="audio.js?v=20261205-1"></script>
+  <script src="ui.js?v=20261205-1"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
