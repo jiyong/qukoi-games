@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="一笔画修路工：驾驶压路机按住滑动，一次性把所有破损泥地铺成柏油路并抵达通车大门。往回滑即撤销，还有水泥双压格、单行道、立交桥与油量限制，10 关递进解谜与三星挑战。">
+  <title>一笔画修路工</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛣️</text></svg>">
+  <link rel="stylesheet" href="style.css?v=20261205-4">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 关</span>
+    <span id="hud-name" class="hud-badge hud-name">开工第一铲</span>
+    <span id="hud-progress" class="hud-badge">进度 0 / 0</span>
+    <span id="hud-fuel" class="hud-badge">油量 ∞</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board" aria-label="一笔画修路工棋盘。按住滑动或用方向键驾驶压路机铺满路面，往回滑撤销，Z 撤销，H 提示，R 重置。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="toolbar" role="group" aria-label="功能键">
+      <button id="btn-undo" class="tool-btn" type="button" aria-label="撤销一步（Z）">↩︎ 撤销</button>
+      <button id="btn-hint" class="tool-btn hint" type="button" aria-label="提示接下来三步（H）">💡 提示 2</button>
+      <button id="btn-reset" class="tool-btn" type="button" aria-label="重置本关（R）">🔄 重置</button>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">一笔画修路工</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js?v=20261205-4"></script>
+  <script src="engine.js?v=20261205-4"></script>
+  <script src="save.js?v=20261205-4"></script>
+  <script src="art.js?v=20261205-4"></script>
+  <script src="scene.js?v=20261205-4"></script>
+  <script src="render.js?v=20261205-4"></script>
+  <script src="audio.js?v=20261205-4"></script>
+  <script src="ui.js?v=20261205-4"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
