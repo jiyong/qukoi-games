@@ -1,6 +1,34 @@
 {
-  "generated": "2026-12-05T12:47:17.944Z",
+  "generated": "2026-12-05T18:50:34.000Z",
   "games": [
+    {
+      "id": "nixiang",
+      "url": "games/nixiang/",
+      "title": "逆向推箱子",
+      "desc": "反着玩的推箱子：箱子卡在死角，抓住拉环倒退着把木箱、铁箱一只只拖出送上绿色传送带，到位即运走。单向门、裂纹砖、蓝箱按钮门层层递进，10 关解谜，无限撤销加三星挑战。",
+      "tags": [
+        "益智",
+        "解谜"
+      ],
+      "thumb": "thumbs/nixiang.jpg",
+      "createdAt": "2026-12-05",
+      "updated": "2026-12-05",
+      "order": 0
+    },
+    {
+      "id": "one-stroke-road-builder",
+      "url": "games/one-stroke-road-builder/",
+      "title": "一笔画修路工",
+      "desc": "按住滑动驾驶压路机，一口气把泥地全铺成柏油路开到大门，往回滑即撤销。水泥双压格、单向箭头、立交桥和加油站油量限制层层递进，10 关一笔画解谜，限次提示与三星挑战。",
+      "tags": [
+        "益智",
+        "一笔画"
+      ],
+      "thumb": "thumbs/one-stroke-road-builder.jpg",
+      "createdAt": "2026-12-05",
+      "updated": "2026-12-05",
+      "order": 0
+    },
     {
       "id": "qiangtan",
       "url": "games/qiangtan/",
@@ -12,6 +40,21 @@
         "反应"
       ],
       "thumb": "thumbs/qiangtan.jpg",
+      "createdAt": "2026-12-05",
+      "updated": "2026-12-05",
+      "order": 0
+    },
+    {
+      "id": "tank-battle",
+      "url": "games/tank-battle/",
+      "title": "坦克大作战",
+      "desc": "经典俯视角坦克巷战：方向键推进、炮口随车身转向，红砖可拆、钢板要穿甲弹、草丛隐身、水域隔车不隔弹、冰面打滑、油桶连环爆。四种主炮、随机道具、充能大招与过关三选一 Buff，保卫鹰徽基地连战 8 关，含双管巨无霸与末日激光堡垒双 Boss。",
+      "tags": [
+        "动作",
+        "街机",
+        "坦克"
+      ],
+      "thumb": "thumbs/tank-battle.jpg",
       "createdAt": "2026-12-05",
       "updated": "2026-12-05",
       "order": 0
