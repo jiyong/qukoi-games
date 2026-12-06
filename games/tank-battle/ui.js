@@ -84,6 +84,7 @@
       Sfx.hurt();
     } else if (type === 'tileHit') {
       Sfx.brick();
+      burst(d.x * 48 + 24, d.y * 48 + 24, '#c2410c', 9, 130);
     } else if (type === 'steelBreak') {
       Sfx.steel();
       burst(d.x * 48 + 24, d.y * 48 + 24, '#cbd5e1', 8, 120);
@@ -118,9 +119,9 @@
   function showHome() {
     inMenu = true;
     const guide = el('div', 'controls-guide');
-    [['🕹️ 方向键', '键盘方向键或左下方向盘移动，炮口始终朝向行进方向（不支持 WASD）'],
-     ['🔥 空格连发', '按住空格或右下开火键连续射击，双发、T 型、穿甲激光逐级解锁'],
-     ['💥 Enter 大招', '击毁敌坦积攒能量，满 100 释放全屏轰炸；触屏点左下大招键'],
+    [['🕹️ 方向键', '右手方向键或左下方向盘移动，炮口始终朝向行进方向（不支持 WASD）'],
+     ['🔥 Z / 空格连发', '左手按 Z（或空格）、触屏按右下开火键连发，双发、T 型、穿甲激光逐级解锁'],
+     ['💥 X / Enter 大招', '击毁敌坦积攒能量，满 100 按 X（或 Enter）释放全屏轰炸；触屏点左下大招键'],
      ['🛡️ 保卫鹰徽', '装甲耗尽或基地被毁即失败，砖墙可拆、钢板只有穿甲弹能破']].forEach(([k, v]) => {
       const row = el('div', 'guide-row');
       row.append(el('kbd', 'guide-key', k), el('span', 'guide-desc', v));
@@ -313,8 +314,8 @@
     if (ev.code === 'KeyP' || ev.code === 'Escape') { togglePause(); return; }
     if (ev.code === 'KeyR') { retry(); return; }
     if (!game || game.state.phase !== 'playing' || inMenu) return;
-    if (ev.code === 'Space') { ev.preventDefault(); Sfx.unlock(); game.setFiring(true); return; }
-    if (ev.code === 'Enter') { ev.preventDefault(); doUlt(); return; }
+    if (ev.code === 'Space' || ev.code === 'KeyZ') { ev.preventDefault(); Sfx.unlock(); game.setFiring(true); return; }
+    if (ev.code === 'Enter' || ev.code === 'KeyX') { ev.preventDefault(); doUlt(); return; }
     const name = KEY_DIR[ev.code];
     if (name) {
       ev.preventDefault();
@@ -326,7 +327,7 @@
     }
   });
   document.addEventListener('keyup', (ev) => {
-    if (ev.code === 'Space') game.setFiring(false);
+    if (ev.code === 'Space' || ev.code === 'KeyZ') game.setFiring(false);
     const name = KEY_DIR[ev.code];
     if (name) {
       const i = dirStack.indexOf(name);

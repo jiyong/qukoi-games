@@ -303,10 +303,17 @@
       ctx.fillStyle = 'rgba(207,250,254,.85)';
       ctx.fillRect(-8, -1.5, 16, 3);
     } else {
-      ctx.fillStyle = b.side === 'player' ? '#fde047' : '#fdba74';
-      ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+      // 旋转后 +x 即飞行方向：渐隐拖尾 + 定向弹头
+      const main = b.side === 'player' ? '#fde047' : '#fdba74';
+      const glow = b.side === 'player' ? '253,224,71' : '253,186,116';
+      for (let i = 3; i >= 1; i--) {
+        ctx.fillStyle = `rgba(${glow},${0.28 - i * 0.07})`;
+        ctx.beginPath(); ctx.arc(-i * 5.2, 0, 3.4 - i * 0.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = main;
+      ctx.beginPath(); ctx.ellipse(1, 0, 5.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff7ed';
-      ctx.beginPath(); ctx.arc(-1, -1, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(2.4, -1, 1.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
