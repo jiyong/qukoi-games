@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T18:50:34.000Z",
+  "generated": "2026-12-06T03:13:53.016Z",
   "games": [
     {
       "id": "nixiang",
@@ -12,7 +12,7 @@
       ],
       "thumb": "thumbs/nixiang.jpg",
       "createdAt": "2026-12-05",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "order": 0
     },
     {
@@ -26,22 +26,7 @@
       ],
       "thumb": "thumbs/one-stroke-road-builder.jpg",
       "createdAt": "2026-12-05",
-      "updated": "2026-12-05",
-      "order": 0
-    },
-    {
-      "id": "qiangtan",
-      "url": "games/qiangtan/",
-      "title": "抢滩登陆战",
-      "desc": "第一人称滩头防御：移动准星手动瞄准，重机枪无限弹药但会过热卡壳，火箭筒范围爆破克制坦克与登陆艇；步兵、登陆艇、坦克、战机陆空联合进攻，敌弹可凌空击爆，守住 120 血碉堡连过 7 波。",
-      "tags": [
-        "射击",
-        "闯关",
-        "反应"
-      ],
-      "thumb": "thumbs/qiangtan.jpg",
-      "createdAt": "2026-12-05",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "order": 0
     },
     {
@@ -55,6 +40,21 @@
         "坦克"
       ],
       "thumb": "thumbs/tank-battle.jpg",
+      "createdAt": "2026-12-05",
+      "updated": "2026-12-06",
+      "order": 0
+    },
+    {
+      "id": "qiangtan",
+      "url": "games/qiangtan/",
+      "title": "抢滩登陆战",
+      "desc": "第一人称滩头防御：移动准星手动瞄准，重机枪无限弹药但会过热卡壳，火箭筒范围爆破克制坦克与登陆艇；步兵、登陆艇、坦克、战机陆空联合进攻，敌弹可凌空击爆，守住 120 血碉堡连过 7 波。",
+      "tags": [
+        "射击",
+        "闯关",
+        "反应"
+      ],
+      "thumb": "thumbs/qiangtan.jpg",
       "createdAt": "2026-12-05",
       "updated": "2026-12-05",
       "order": 0
