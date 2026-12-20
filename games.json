@@ -1,6 +1,22 @@
 {
-  "generated": "2026-12-06T03:13:53.016Z",
+  "generated": "2026-12-20T10:35:00.000Z",
   "games": [
+    {
+      "id": "baohujunying",
+      "url": "games/baohujunying/",
+      "title": "保护军营",
+      "desc": "8关二战阵地塔防：机枪、战壕、反坦克雷、高射炮、步兵、坦克、激光炮逐关解锁，阻击步兵、冲锋队、坦克、战机、精英装甲兵，零容错守住军营。",
+      "tags": [
+        "塔防",
+        "策略",
+        "闯关",
+        "战争"
+      ],
+      "thumb": "thumbs/baohujunying.jpg",
+      "createdAt": "2026-12-20",
+      "updated": "2026-12-20",
+      "order": 0
+    },
     {
       "id": "nixiang",
       "url": "games/nixiang/",

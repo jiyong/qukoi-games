@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="8关二战阵地塔防：机枪、战壕、反坦克雷、高射炮、步兵、坦克、激光炮逐关解锁，零容错守住军营。">
+  <title>保护军营</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎖️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1 关</span>
+    <span id="hud-coins" class="hud-badge">🪙 0</span>
+    <span id="hud-wave" class="hud-badge">波次 0/0</span>
+    <button id="btn-wave" class="icon-btn" type="button">开始下一波</button>
+    <span class="hud-spacer"></span>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" width="900" height="650" aria-label="保护军营战场：点击右侧卡牌选中后点击地面格子放置单位，敌人抵达底部军营即失败。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+    <div class="dock" id="card-dock" role="group" aria-label="可放置单位卡牌栏"></div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card-dialog">
+      <h2 id="ov-title"></h2>
+      <div id="ov-body" class="ov-body"></div>
+      <button id="ov-action" type="button"></button>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="save.js"></script>
+  <script src="audio.js"></script>
+  <script src="engine.js"></script>
+  <script src="render.js"></script>
+  <script src="scene.js"></script>
+  <script src="ui.js"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>
