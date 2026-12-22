@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="点击旋转管道与棱镜，引导激光点亮宝石终点，30关从入门到双色混紫的光线解谜，按步数评三星。">
+  <title>激光接水管</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-level" class="hud-badge">第 1/30 关</span>
+    <span id="hud-steps" class="hud-badge">步数 0</span>
+    <span id="hud-star" class="hud-badge">三星≤3步</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" width="750" height="650" aria-label="激光接水管解谜棋盘，点击格子旋转管道，连通光源到宝石即可过关。"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+    <aside class="sidebar">
+      <button id="btn-undo" class="side-btn" type="button">↩️ 撤销一步</button>
+      <button id="btn-reset" class="side-btn" type="button">🔄 重置关卡</button>
+      <div class="side-tip">
+        玩法：点击格子顺时针旋转管道，引导激光射中全部宝石即可通关。步数越少星级越高，棱镜可混合红蓝激光为紫色。
+      </div>
+    </aside>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="dialog">
+      <h2 id="ov-title"></h2>
+      <div id="ov-body" class="ov-body"></div>
+      <button id="ov-action" type="button"></button>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="save.js"></script>
+  <script src="audio.js"></script>
+  <script src="engine.js"></script>
+  <script src="render.js"></script>
+  <script src="scene.js"></script>
+  <script src="ui.js"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>

@@ -1,6 +1,22 @@
 {
-  "generated": "2026-12-20T10:35:00.000Z",
+  "generated": "2026-12-22T13:45:00.000Z",
   "games": [
+    {
+      "id": "laser-pipe",
+      "url": "games/laser-pipe/",
+      "title": "激光接水管",
+      "desc": "点击旋转管道与棱镜，引导红/蓝激光穿过网格点亮宝石终点，30个手工关卡从单光路入门到双色混紫挑战，按步数评三星，支持撤销与重置。",
+      "tags": [
+        "益智",
+        "解谜",
+        "光线",
+        "管道"
+      ],
+      "thumb": "thumbs/laser-pipe.jpg",
+      "createdAt": "2026-12-22",
+      "updated": "2026-12-22",
+      "order": 0
+    },
     {
       "id": "baohujunying",
       "url": "games/baohujunying/",
