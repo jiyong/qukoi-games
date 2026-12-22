@@ -37,8 +37,8 @@ body {
 #btn-mute{width:40px;padding:0;}
 
 .stage{display:flex;width:900px;max-width:100%;}
-.board-wrap{position:relative;border-left:3px solid #1a252f;border-right:3px solid #1a252f;}
-#board{display:block;background:#2c3e50;cursor:pointer;}
+.board-wrap{position:relative;width:750px;flex-shrink:0;border-left:3px solid #1a252f;border-right:3px solid #1a252f;}
+#board{display:block;background:#2c3e50;cursor:pointer;flex-shrink:0;}
 
 .sidebar{
   width:150px;background:#1f2b38;

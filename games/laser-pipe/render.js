@@ -4,8 +4,8 @@
   const D = root.LPData;
   const { DIR, CELL_TYPES, getPorts } = D;
   const GRID_SIZE = 600;
-  const OFFSET_X = 75;
-  const OFFSET_Y = 75;
+  const OFFSET_X = 75;  // 750宽度水平居中：(750-600)/2=75
+  const OFFSET_Y = 25;  // 650高度垂直居中：(650-600)/2=25，避免网格溢出画布
 
   function getCellSize(state) {
     return GRID_SIZE / state.size;
@@ -106,7 +106,7 @@
     if (def.id === 'prism') {
       ctx.fillStyle = 'rgba(157,78,221,0.3)';
       ctx.fillRect(cx-cs*0.38, cy-cs*0.38, cs*0.76, cs*0.76);
-      drawPorts(ctx, cx, cy, cs, '#9d4edd');
+      drawPorts(ctx, cx, cy, cs, ports, '#9d4edd');
       ctx.strokeStyle = '#fff';
       ctx.beginPath();
       ctx.moveTo(cx-cs*0.3, cy+cs*0.3);
@@ -115,7 +115,7 @@
       ctx.stroke();
       ctx.lineWidth =1;
     } else {
-      drawPorts(ctx, cx, cy, cs, def.rotatable ? '#6c7a89' : '#4a5568');
+      drawPorts(ctx, cx, cy, cs, ports, def.rotatable ? '#6c7a89' : '#4a5568');
     }
   }
 
@@ -141,7 +141,7 @@
   function render(ctx, state, hoverCell = null) {
     // 背景
     ctx.fillStyle = '#2c3e50';
-    ctx.fillRect(0,0,750,700);
+    ctx.fillRect(0,0,750,650);
     ctx.fillStyle = '#f0f3f7';
     ctx.fillRect(OFFSET_X-10, OFFSET_Y-10, GRID_SIZE+20, GRID_SIZE+20);
 

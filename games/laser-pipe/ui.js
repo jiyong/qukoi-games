@@ -8,6 +8,15 @@
   const Save = root.LPSave;
   const Scene = root.LPScene;
 
+  // 全局错误提示，便于定位运行问题
+  window.addEventListener('error', (e) => {
+    const t = document.getElementById('toast');
+    if (t) {
+      t.textContent = 'JS错误: ' + e.message;
+      t.classList.add('show');
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('board');
     const ctx = canvas.getContext('2d');
@@ -79,7 +88,10 @@
       Sfx.unlock();
       if (state.hasWon) return;
       const cell = getCellFromEvent(e);
-      if (!cell) return;
+      if (!cell) {
+        showToast('点击区域超出棋盘');
+        return;
+      }
       if (Engine.rotateCell(state, cell.x, cell.y)) {
         Sfx.rotate();
         if (state.hasWon) {
