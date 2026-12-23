@@ -26,11 +26,17 @@
     const btnUndo = document.getElementById('btn-undo');
     const btnReset = document.getElementById('btn-reset');
     const btnMute = document.getElementById('btn-mute');
+    const btnLevels = document.getElementById('btn-levels');
     const overlay = document.getElementById('overlay');
     const ovTitle = document.getElementById('ov-title');
     const ovBody = document.getElementById('ov-body');
     const ovAction = document.getElementById('ov-action');
+    const ovLevels = document.getElementById('ov-levels');
+    const levelOverlay = document.getElementById('level-overlay');
+    const levelGrid = document.getElementById('level-grid');
+    const ldClose = document.getElementById('ld-close');
     const toast = document.getElementById('toast');
+    const LEVEL_COUNT = D.LEVELS.length;
 
     const saved = Save.load(localStorage);
     Sfx.setMuted(saved.muted);
@@ -49,8 +55,48 @@
       showToast._t = setTimeout(()=>toast.classList.remove('show'), 1400);
     }
 
+    function gotoLevel(lv) {
+      Engine.loadLevel(state, lv);
+      Engine.traceLasers(state);
+      updateHUD();
+    }
+
+    function renderLevelGrid() {
+      levelGrid.innerHTML = '';
+      for (let lv = 1; lv <= LEVEL_COUNT; lv++) {
+        const locked = lv > state.unlocked;
+        const stars = state.starsRecord[lv] || 0;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'level-cell'
+          + (locked ? ' locked' : '')
+          + (lv === state.level ? ' current' : '')
+          + (D.LEVELS[lv - 1].dualColor ? ' dual' : '');
+        cell.dataset.level = lv;
+        const num = document.createElement('span');
+        num.className = 'lc-num';
+        num.textContent = locked ? '🔒' : lv;
+        const starLine = document.createElement('span');
+        starLine.className = 'lc-stars';
+        starLine.textContent = locked ? `第${lv}关` : (stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '未通关');
+        cell.appendChild(num);
+        cell.appendChild(starLine);
+        levelGrid.appendChild(cell);
+      }
+    }
+
+    function openLevelSelect() {
+      Sfx.unlock(); Sfx.click();
+      renderLevelGrid();
+      overlay.classList.remove('show');
+      levelOverlay.classList.add('show');
+    }
+    function closeLevelSelect() {
+      levelOverlay.classList.remove('show');
+    }
+
     function updateHUD() {
-      hudLevel.textContent = `第 ${state.level}/30 关`;
+      hudLevel.textContent = `第 ${state.level}/${LEVEL_COUNT} 关`;
       hudSteps.textContent = `步数 ${state.steps}`;
       const star3 = D.LEVELS[state.level-1].star3;
       const star2 = D.LEVELS[state.level-1].star2;
@@ -139,10 +185,32 @@
     ovAction.addEventListener('click', () => {
       Sfx.click();
       overlay.classList.remove('show');
-      const next = state.level >=30 ? 1 : state.level+1;
-      Engine.loadLevel(state, next);
-      Engine.traceLasers(state);
-      updateHUD();
+      const next = state.level >= LEVEL_COUNT ? 1 : state.level + 1;
+      gotoLevel(next);
+    });
+
+    // 选关面板交互
+    btnLevels.addEventListener('click', openLevelSelect);
+    ovLevels.addEventListener('click', openLevelSelect);
+    ldClose.addEventListener('click', () => { Sfx.click(); closeLevelSelect(); });
+    levelOverlay.addEventListener('click', (e) => {
+      if (e.target === levelOverlay) closeLevelSelect();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLevelSelect();
+    });
+    levelGrid.addEventListener('click', (e) => {
+      const cellEl = e.target.closest('.level-cell');
+      if (!cellEl) return;
+      const lv = Number(cellEl.dataset.level);
+      if (lv > state.unlocked) {
+        Sfx.click();
+        showToast('该关卡尚未解锁，请先通关前面的关卡');
+        return;
+      }
+      Sfx.click();
+      closeLevelSelect();
+      gotoLevel(lv);
     });
 
     function loop() {
