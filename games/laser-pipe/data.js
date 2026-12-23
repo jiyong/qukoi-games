@@ -1,4 +1,4 @@
-/* 激光接水管：组件、方向与关卡配置 */
+/* 激光接水管：组件、方向与关卡配置（关卡由 gen-levels.js 逆向生成，保证全部可解） */
 (function (root) {
   'use strict';
 
@@ -39,175 +39,388 @@
   const E = () => c('empty');
   const W = () => c('wall');
 
-  // 30个手工关卡，难度递进
+  // 30个确定可解的手工/逆向生成关卡（运行时不再随机）
   const LEVELS = [
-    // === 第一组：6x6 单红光入门 1-10 ===
+    // 第1关 最短2步
     {
-      size: 6, star3: 2, star2: 4,
+      size: 6, star3: 2, star2: 3,
       grid: [
-        [E(), E(), E(), E(), E(), E()],
-        [E(), E(), E(), E(), E(), E()],
-        [c('sourceR',0,DIR.RIGHT), c('straight',1), c('elbow',0), E(), E(), E()],
-        [E(), E(), c('elbow',2), c('straight',1), c('elbow',1), E()],
-        [E(), E(), E(), E(), c('targetR'), E()],
-        [E(), E(), E(), E(), E(), E()]
-      ]
+      [E(), E(), E(), E(), E(), E()],
+      [E(), E(), E(), E(), E(), E()],
+      [E(), c('sourceR',0,1), c('elbow',2), E(), E(), E()],
+      [E(), E(), c('elbow',3), c('straight',1), c('elbow',1), E()],
+      [E(), E(), E(), E(), c('targetR'), E()],
+      [E(), E(), E(), E(), E(), E()]
+    ]
     },
+    // 第2关 最短4步
     {
-      size: 6, star3: 3, star2: 6,
+      size: 6, star3: 4, star2: 6,
       grid: [
-        [E(), E(), E(), E(), E(), E()],
-        [c('sourceR',0,DIR.DOWN), E(), E(), E(), E(), E()],
-        [c('straight',0), E(), W(), E(), E(), E()],
-        [c('elbow',3), c('straight',1), c('elbow',0), E(), E(), E()],
-        [E(), E(), c('straight',0), E(), E(), E()],
-        [E(), E(), c('targetR'), E(), E(), E()]
-      ]
+      [E(), E(), E(), E(), E(), E()],
+      [c('sourceR',0,2), E(), E(), E(), E(), E()],
+      [c('elbow',3), c('elbow',0), E(), E(), E(), E()],
+      [E(), c('elbow',3), c('elbow',2), E(), E(), E()],
+      [E(), E(), c('straight',0), E(), E(), E()],
+      [E(), E(), c('targetR'), E(), E(), E()]
+    ]
     },
+    // 第3关 最短6步
     {
-      size: 6, star3: 4, star2: 7,
+      size: 6, star3: 6, star2: 9,
       grid: [
-        [E(), E(), E(), E(), E(), E()],
-        [E(), E(), E(), c('sourceR',0,DIR.LEFT), c('straight',1), c('elbow',2)],
-        [E(), W(), E(), E(), E(), c('straight',0)],
-        [E(), E(), E(), E(), E(), c('elbow',1)],
-        [E(), E(), c('targetR'), c('straight',1), c('straight',1), c('elbow',3)],
-        [E(), E(), E(), E(), E(), E()]
-      ]
+      [E(), E(), E(), E(), E(), E()],
+      [E(), E(), E(), c('sourceR',0,1), c('elbow',0), E()],
+      [E(), E(), E(), E(), c('straight',3), E()],
+      [E(), E(), E(), c('elbow',3), c('elbow',3), E()],
+      [E(), E(), c('targetR'), c('elbow',2), E(), E()],
+      [E(), E(), E(), E(), E(), E()]
+    ]
     },
+    // 第4关 最短8步
     {
-      size: 6, star3: 5, star2: 8,
+      size: 6, star3: 8, star2: 12,
       grid: [
-        [c('sourceR',0,DIR.RIGHT),c('straight',1),c('elbow',1),E(),E(),E()],
-        [E(),E(),c('straight',0),E(),W(),E()],
-        [E(),E(),c('elbow',2),c('straight',1),c('elbow',0),E()],
-        [E(),E(),E(),E(),c('straight',0),E()],
-        [E(),W(),E(),E(),c('elbow',3),c('straight',1)],
-        [E(),E(),E(),E(),E(),c('targetR')]
-      ]
+      [E(), E(), E(), c('sourceR',0,2), E(), E()],
+      [E(), E(), E(), c('elbow',2), c('elbow',1), E()],
+      [E(), E(), E(), E(), c('straight',2), E()],
+      [E(), E(), c('elbow',0), c('straight',0), c('elbow',1), E()],
+      [E(), E(), c('straight',3), E(), E(), E()],
+      [E(), E(), c('targetR'), E(), E(), E()]
+    ]
     },
+    // 第5关 最短8步
     {
-      size: 6, star3: 5, star2: 9,
+      size: 6, star3: 8, star2: 12,
       grid: [
-        [E(),E(),E(),c('sourceR',0,DIR.DOWN),E(),E()],
-        [E(),W(),E(),c('straight',0),E(),E()],
-        [E(),E(),E(),c('cross',0),E(),E()],
-        [E(),E(),c('straight',1),c('elbow',2),E(),E()],
-        [E(),E(),c('elbow',0),E(),W(),E()],
-        [E(),E(),c('targetR'),E(),E(),E()]
-      ]
+      [E(), c('sourceR',0,2), E(), E(), E(), E()],
+      [c('elbow',3), c('elbow',2), E(), E(), E(), E()],
+      [c('straight',0), E(), E(), E(), E(), E()],
+      [c('elbow',2), c('straight',3), c('straight',0), c('straight',0), c('straight',0), c('targetR')],
+      [E(), E(), E(), E(), E(), E()],
+      [E(), E(), E(), E(), E(), E()]
+    ]
     },
-    {
-      size: 6, star3: 6, star2: 10,
-      grid: [
-        [E(),c('sourceR',0,DIR.DOWN),E(),E(),E(),E()],
-        [E(),c('straight',0),E(),W(),E(),E()],
-        [c('straight',1),c('elbow',3),E(),E(),E(),E()],
-        [c('elbow',2),E(),E(),E(),c('straight',1),c('targetR')],
-        [E(),E(),W(),E(),c('elbow',0),E()],
-        [E(),E(),E(),E(),E(),E()]
-      ]
-    },
-    {
-      size: 6, star3: 7, star2: 11,
-      grid: [
-        [E(),E(),c('sourceR',0,DIR.RIGHT),c('straight',1),c('elbow',2),E()],
-        [E(),E(),E(),E(),c('straight',0),E()],
-        [W(),E(),E(),E(),c('elbow',1),c('straight',1)],
-        [E(),E(),W(),E(),E(),c('elbow',3)],
-        [E(),E(),E(),c('straight',1),c('straight',1),c('elbow',0)],
-        [E(),E(),E(),c('targetR'),E(),E()]
-      ]
-    },
-    {
-      size: 6, star3: 7, star2: 12,
-      grid: [
-        [c('sourceR',0,DIR.DOWN),E(),E(),E(),E(),E()],
-        [c('straight',0),E(),W(),E(),E(),c('straight',0)],
-        [c('tee',2),c('straight',1),c('elbow',2),E(),E(),c('elbow',3)],
-        [E(),E(),c('straight',0),E(),W(),E()],
-        [E(),E(),c('elbow',1),c('straight',1),c('straight',1),c('targetR')],
-        [E(),E(),E(),E(),E(),E()]
-      ]
-    },
-    {
-      size: 6, star3: 8, star2: 13,
-      grid: [
-        [E(),E(),E(),E(),c('sourceR',0,DIR.LEFT),c('straight',1)],
-        [E(),W(),E(),W(),E(),c('elbow',2)],
-        [E(),E(),E(),E(),E(),c('straight',0)],
-        [c('targetR'),c('straight',1),c('elbow',0),E(),E(),c('elbow',1)],
-        [E(),E(),c('straight',0),E(),W(),E()],
-        [E(),E(),c('elbow',3),E(),E(),E()]
-      ]
-    },
+    // 第6关 最短9步
     {
       size: 6, star3: 9, star2: 14,
       grid: [
-        [c('sourceR',0,DIR.RIGHT),c('straight',1),c('elbow',2),E(),W(),E()],
-        [E(),E(),c('straight',0),E(),E(),E()],
-        [W(),E(),c('elbow',1),c('straight',1),c('elbow',2),E()],
-        [E(),E(),E(),E(),c('straight',0),E()],
-        [E(),c('elbow',0),c('straight',1),c('straight',1),c('elbow',3),E()],
-        [E(),c('targetR'),E(),E(),E(),E()]
-      ]
+      [c('sourceR',0,1), c('straight',0), c('elbow',1), E(), E(), E()],
+      [E(), E(), c('straight',3), E(), E(), E()],
+      [E(), E(), c('elbow',3), c('straight',0), c('straight',0), c('elbow',1)],
+      [E(), E(), E(), E(), E(), c('straight',3)],
+      [E(), E(), E(), E(), E(), c('straight',3)],
+      [E(), E(), E(), E(), E(), c('targetR')]
+    ]
     },
-    // 第二组：6x6 复杂多弯/障碍 11-20
-    ...Array.from({length:10},(_,idx)=>({
-      size:6, star3: 8+idx, star2: 12+idx*2,
-      grid: (()=>{
-        const g = Array.from({length:6},()=>Array.from({length:6},E));
-        g[0][0] = c('sourceR',0,DIR.RIGHT);
-        g[5][5] = c('targetR');
-        // 随机生成可解路径并打乱旋转
-        const path = [];
-        let x=0,y=0;
-        while(x<5 || y<5){
-          if(x<5 && (y===5 || Math.random()>0.5)){ path.push([x,y,1]); x++; }
-          else { path.push([x,y,2]); y++; }
-        }
-        path.forEach(([px,py])=>{
-          if(g[py][px].t==='empty') g[py][px] = c(Math.random()>0.3?'elbow':'straight', Math.floor(Math.random()*4));
-        });
-        // 加2-4个墙
-        for(let i=0;i<2+Math.floor(idx/3);i++){
-          const wx=Math.floor(Math.random()*6), wy=Math.floor(Math.random()*6);
-          if(g[wy][wx].t==='empty') g[wy][wx]=W();
-        }
-        g[5][5] = c('targetR');
-        g[0][0] = c('sourceR',0,DIR.RIGHT);
-        return g;
-      })()
-    })),
-    // 第三组：8x8 双色棱镜 21-30
-    ...Array.from({length:10},(_,idx)=>({
-      size:8, star3: 10+idx, star2: 16+idx*2, dualColor: true,
-      grid: (()=>{
-        const s = 8;
-        const g = Array.from({length:s},()=>Array.from({length:s},E));
-        g[0][0] = c('sourceR',0,DIR.RIGHT);
-        g[0][s-1] = c('sourceB',0,DIR.DOWN);
-        g[s-1][Math.floor(s/2)] = c('targetP');
-        // 放置棱镜在中间
-        g[Math.floor(s/2)][Math.floor(s/2)] = c('prism', Math.floor(Math.random()*4));
-        // 简单路径占位+随机管道
-        for(let y=0;y<s;y++)for(let x=0;x<s;x++){
-          if(g[y][x].t==='empty' && Math.random()>0.65){
-            const r = Math.random();
-            g[y][x] = c(r<0.4?'elbow':r<0.7?'straight':r<0.9?'cross':'tee', Math.floor(Math.random()*4));
-          }
-        }
-        for(let i=0;i<3+Math.floor(idx/2);i++){
-          const wx=Math.floor(Math.random()*s), wy=Math.floor(Math.random()*s);
-          if(g[wy][wx].t==='empty') g[wy][wx]=W();
-        }
-        g[0][0] = c('sourceR',0,DIR.RIGHT);
-        g[0][s-1] = c('sourceB',0,DIR.DOWN);
-        g[s-1][Math.floor(s/2)] = c('targetP');
-        g[Math.floor(s/2)][Math.floor(s/2)] = c('prism', Math.floor(Math.random()*4));
-        return g;
-      })()
-    }))
+    // 第7关 最短11步
+    {
+      size: 6, star3: 11, star2: 17,
+      grid: [
+      [E(), E(), c('sourceR',0,1), c('straight',0), c('elbow',0), E()],
+      [E(), E(), E(), E(), c('straight',3), E()],
+      [E(), E(), E(), c('elbow',0), c('elbow',2), E()],
+      [E(), E(), c('elbow',0), c('elbow',1), E(), E()],
+      [E(), E(), c('straight',3), E(), E(), E()],
+      [E(), c('targetR'), c('elbow',2), E(), E(), E()]
+    ]
+    },
+    // 第8关 最短11步
+    {
+      size: 6, star3: 11, star2: 17,
+      grid: [
+      [E(), E(), E(), c('elbow',0), c('sourceR',0,3), E()],
+      [E(), E(), E(), c('elbow',2), c('elbow',0), E()],
+      [E(), E(), c('elbow',2), c('straight',3), c('elbow',2), E()],
+      [E(), c('elbow',0), c('elbow',2), E(), E(), E()],
+      [E(), c('straight',2), E(), E(), E(), E()],
+      [E(), c('targetR'), E(), E(), E(), E()]
+    ]
+    },
+    // 第9关 最短14步
+    {
+      size: 6, star3: 14, star2: 21,
+      grid: [
+      [c('sourceR',0,1), c('straight',0), c('elbow',1), E(), E(), E()],
+      [E(), c('elbow',3), c('elbow',2), E(), E(), E()],
+      [E(), c('elbow',2), c('straight',1), c('elbow',1), E(), E()],
+      [E(), E(), E(), c('elbow',2), c('elbow',3), E()],
+      [E(), E(), E(), E(), c('straight',3), E()],
+      [E(), E(), E(), E(), c('targetR'), E()]
+    ]
+    },
+    // 第10关 最短13步
+    {
+      size: 6, star3: 13, star2: 20,
+      grid: [
+      [E(), E(), E(), E(), E(), c('targetR')],
+      [E(), E(), E(), E(), E(), c('straight',2)],
+      [E(), E(), E(), c('elbow',0), c('elbow',1), c('straight',3)],
+      [E(), E(), c('elbow',3), c('elbow',2), c('elbow',2), c('elbow',2)],
+      [E(), E(), c('straight',3), E(), E(), E()],
+      [c('sourceR',0,1), c('straight',0), c('elbow',1), E(), E(), E()]
+    ]
+    },
+    // 第11关 最短14步
+    {
+      size: 6, star3: 14, star2: 21,
+      grid: [
+      [c('sourceR',0,1), c('straight',3), c('elbow',0), E(), E(), E()],
+      [E(), c('elbow',3), c('elbow',1), E(), W(), E()],
+      [E(), c('straight',3), E(), E(), E(), E()],
+      [E(), c('straight',2), E(), E(), E(), W()],
+      [c('elbow',0), c('elbow',2), E(), E(), E(), E()],
+      [c('elbow',2), c('straight',0), c('straight',0), c('straight',0), c('straight',3), c('targetR')]
+    ]
+    },
+    // 第12关 最短16步
+    {
+      size: 6, star3: 16, star2: 24,
+      grid: [
+      [c('sourceR',0,1), c('straight',0), c('straight',0), c('elbow',0), c('elbow',0), c('elbow',1)],
+      [E(), E(), E(), c('elbow',3), c('elbow',1), c('straight',2)],
+      [E(), E(), E(), E(), c('elbow',0), c('elbow',1)],
+      [W(), W(), E(), E(), c('straight',2), E()],
+      [E(), E(), E(), E(), c('elbow',2), c('elbow',0)],
+      [E(), E(), E(), E(), E(), c('targetR')]
+    ]
+    },
+    // 第13关 最短16步
+    {
+      size: 6, star3: 16, star2: 24,
+      grid: [
+      [c('sourceR',0,1), c('elbow',0), E(), E(), E(), E()],
+      [E(), c('elbow',3), c('straight',0), c('straight',0), c('straight',0), c('elbow',1)],
+      [E(), E(), E(), c('elbow',3), c('straight',0), c('elbow',2)],
+      [W(), E(), E(), c('elbow',2), c('elbow',1), E()],
+      [E(), E(), E(), E(), c('elbow',3), c('elbow',1)],
+      [E(), W(), E(), E(), E(), c('targetR')]
+    ]
+    },
+    // 第14关 最短18步
+    {
+      size: 6, star3: 18, star2: 27,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), E(), W(), E(), W()],
+      [c('elbow',0), c('elbow',2), E(), W(), E(), E()],
+      [c('elbow',2), c('elbow',1), E(), E(), E(), E()],
+      [E(), c('straight',3), E(), c('elbow',0), c('elbow',0), E()],
+      [E(), c('elbow',1), c('straight',2), c('elbow',2), c('elbow',2), c('elbow',1)],
+      [E(), E(), E(), E(), E(), c('targetR')]
+    ]
+    },
+    // 第15关 最短19步
+    {
+      size: 6, star3: 19, star2: 29,
+      grid: [
+      [c('sourceR',0,1), c('elbow',0), E(), c('elbow',0), c('straight',0), c('elbow',1)],
+      [c('elbow',0), c('elbow',2), c('elbow',3), c('elbow',1), E(), c('straight',3)],
+      [c('elbow',3), c('straight',0), c('elbow',1), E(), E(), c('straight',3)],
+      [E(), E(), E(), W(), E(), c('straight',3)],
+      [E(), W(), W(), E(), E(), c('straight',3)],
+      [E(), E(), E(), E(), E(), c('targetR')]
+    ]
+    },
+    // 第16关 最短19步
+    {
+      size: 6, star3: 19, star2: 29,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), c('elbow',3), c('elbow',0), E(), E()],
+      [E(), c('elbow',3), c('elbow',1), c('elbow',3), c('straight',0), c('elbow',1)],
+      [E(), E(), E(), E(), c('elbow',0), c('elbow',2)],
+      [E(), W(), W(), E(), c('straight',3), E()],
+      [W(), E(), E(), c('elbow',0), c('elbow',1), E()],
+      [E(), E(), E(), c('elbow',3), c('straight',0), c('targetR')]
+    ]
+    },
+    // 第17关 最短21步
+    {
+      size: 6, star3: 21, star2: 32,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), E(), E(), W(), E()],
+      [E(), c('elbow',3), c('elbow',1), E(), W(), E()],
+      [c('elbow',0), c('straight',3), c('elbow',2), E(), W(), W()],
+      [c('elbow',1), c('elbow',1), E(), E(), E(), E()],
+      [E(), c('straight',3), c('elbow',3), c('straight',0), c('elbow',0), E()],
+      [E(), c('elbow',2), c('elbow',1), E(), c('elbow',2), c('targetR')]
+    ]
+    },
+    // 第18关 最短23步
+    {
+      size: 6, star3: 23, star2: 35,
+      grid: [
+      [c('sourceR',0,1), c('straight',2), c('elbow',0), c('elbow',3), c('elbow',0), E()],
+      [E(), E(), c('straight',2), c('straight',3), c('elbow',2), c('elbow',0)],
+      [E(), E(), c('elbow',2), c('elbow',1), c('elbow',0), c('elbow',1)],
+      [W(), W(), E(), E(), c('elbow',2), c('elbow',1)],
+      [E(), E(), E(), W(), E(), c('straight',3)],
+      [E(), E(), W(), E(), E(), c('targetR')]
+    ]
+    },
+    // 第19关 最短23步
+    {
+      size: 6, star3: 23, star2: 35,
+      grid: [
+      [c('sourceR',0,1), c('straight',0), c('straight',0), c('elbow',3), E(), W()],
+      [E(), c('elbow',0), c('straight',0), c('elbow',2), E(), W()],
+      [E(), c('elbow',2), c('straight',0), c('elbow',0), E(), E()],
+      [W(), E(), E(), c('straight',3), c('elbow',3), c('elbow',1)],
+      [E(), E(), E(), c('straight',1), c('straight',3), c('straight',3)],
+      [W(), E(), E(), c('elbow',3), c('elbow',1), c('targetR')]
+    ]
+    },
+    // 第20关 最短23步
+    {
+      size: 6, star3: 23, star2: 35,
+      grid: [
+      [c('sourceR',0,1), c('elbow',0), E(), c('elbow',0), c('elbow',1), E()],
+      [E(), c('elbow',3), c('straight',0), c('elbow',1), c('straight',3), E()],
+      [W(), E(), c('elbow',3), c('straight',3), c('elbow',2), E()],
+      [W(), E(), c('straight',2), E(), E(), W()],
+      [W(), E(), c('straight',3), c('elbow',3), c('elbow',0), E()],
+      [W(), E(), c('elbow',2), c('elbow',1), c('elbow',2), c('targetR')]
+    ]
+    },
+    // 第21关 最短19步
+    {
+      size: 8, star3: 19, star2: 29, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), E(), E(), E(), E(), E(), c('sourceB',0,2)],
+      [E(), c('elbow',3), c('straight',0), c('elbow',1), E(), E(), E(), c('straight',2)],
+      [E(), E(), c('elbow',1), c('elbow',2), E(), E(), c('elbow',0), c('elbow',2)],
+      [E(), E(), c('straight',3), E(), c('elbow',3), c('straight',3), c('elbow',1), E()],
+      [E(), E(), c('straight',3), E(), c('straight',3), E(), E(), E()],
+      [E(), E(), c('straight',3), E(), c('elbow',3), c('elbow',1), E(), E()],
+      [E(), E(), c('straight',3), E(), E(), c('straight',3), E(), E()],
+      [E(), E(), c('targetR'), E(), E(), c('targetB'), E(), E()]
+    ]
+    },
+    // 第22关 最短21步
+    {
+      size: 8, star3: 21, star2: 32, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), E(), E(), E(), E(), E(), c('sourceB',0,2)],
+      [E(), c('straight',3), E(), E(), E(), E(), c('elbow',3), c('elbow',1)],
+      [E(), c('straight',3), E(), E(), E(), E(), c('straight',0), E()],
+      [E(), c('elbow',2), c('elbow',2), E(), c('elbow',0), c('straight',3), c('elbow',1), E()],
+      [E(), c('elbow',3), c('elbow',2), E(), c('elbow',3), c('elbow',1), E(), E()],
+      [E(), c('elbow',0), c('elbow',0), E(), E(), c('straight',3), E(), E()],
+      [E(), E(), c('straight',2), E(), E(), c('straight',3), E(), E()],
+      [E(), E(), c('targetR'), E(), E(), c('targetB'), E(), E()]
+    ]
+    },
+    // 第23关 最短23步
+    {
+      size: 8, star3: 23, star2: 35, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',0), E(), E(), c('elbow',0), c('straight',0), c('elbow',1), c('sourceB',0,2)],
+      [E(), c('straight',3), E(), E(), c('straight',2), E(), c('elbow',1), c('elbow',2)],
+      [c('elbow',0), c('elbow',2), E(), E(), c('elbow',2), c('elbow',1), E(), E()],
+      [c('straight',3), E(), E(), E(), E(), c('straight',0), E(), E()],
+      [c('straight',3), E(), E(), E(), E(), c('straight',2), E(), E()],
+      [c('straight',3), E(), E(), E(), E(), c('straight',3), E(), E()],
+      [c('elbow',3), c('straight',3), c('straight',1), c('elbow',0), E(), c('straight',2), E(), E()],
+      [E(), E(), c('targetR'), c('elbow',2), E(), c('targetB'), E(), E()]
+    ]
+    },
+    // 第24关 最短25步
+    {
+      size: 8, star3: 25, star2: 38, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('straight',3), c('elbow',0), E(), E(), E(), E(), c('sourceB',0,2)],
+      [E(), E(), c('straight',3), E(), E(), E(), E(), c('straight',2)],
+      [E(), E(), c('straight',3), E(), E(), c('elbow',0), c('straight',0), c('elbow',2)],
+      [E(), E(), c('elbow',3), c('elbow',1), E(), c('elbow',3), c('elbow',1), E()],
+      [E(), E(), c('elbow',3), c('elbow',1), E(), E(), c('elbow',3), c('elbow',0)],
+      [E(), E(), c('straight',2), E(), E(), E(), E(), c('straight',2)],
+      [E(), E(), c('elbow',0), c('elbow',0), E(), c('elbow',0), c('straight',2), c('elbow',2)],
+      [E(), E(), c('targetR'), c('elbow',1), E(), c('targetB'), E(), E()]
+    ]
+    },
+    // 第25关 最短29步
+    {
+      size: 8, star3: 29, star2: 44, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), E(), E(), E(), E(), E(), c('sourceB',0,2)],
+      [c('elbow',0), c('elbow',1), E(), E(), E(), E(), E(), c('straight',3)],
+      [c('elbow',1), c('elbow',0), E(), E(), E(), E(), E(), c('straight',1)],
+      [E(), c('elbow',2), c('straight',3), c('elbow',1), E(), E(), E(), c('straight',3)],
+      [E(), E(), E(), c('straight',1), c('elbow',0), c('elbow',1), E(), c('straight',3)],
+      [E(), E(), E(), c('straight',3), c('straight',3), c('elbow',2), c('straight',3), c('elbow',1)],
+      [E(), E(), E(), c('straight',1), c('elbow',3), c('elbow',1), E(), E()],
+      [E(), E(), c('targetR'), c('elbow',2), E(), c('targetB'), E(), E()]
+    ]
+    },
+    // 第26关 最短30步
+    {
+      size: 8, star3: 30, star2: 45, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('straight',3), c('straight',0), c('elbow',0), E(), E(), E(), c('sourceB',0,2)],
+      [E(), c('elbow',0), c('straight',0), c('elbow',2), E(), c('elbow',3), c('straight',0), c('elbow',1)],
+      [E(), c('straight',3), E(), E(), E(), c('straight',3), E(), E()],
+      [E(), c('straight',3), E(), E(), E(), c('straight',2), E(), E()],
+      [E(), c('straight',3), E(), E(), E(), c('elbow',2), c('elbow',1), E()],
+      [E(), c('straight',3), E(), E(), E(), c('elbow',0), c('elbow',2), E()],
+      [E(), c('elbow',0), c('elbow',0), E(), c('elbow',2), c('elbow',1), E(), E()],
+      [E(), E(), c('targetR'), E(), c('elbow',2), c('targetB'), E(), E()]
+    ]
+    },
+    // 第27关 最短34步
+    {
+      size: 8, star3: 34, star2: 51, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), E(), E(), c('elbow',0), c('straight',0), c('elbow',0), c('sourceB',0,2)],
+      [E(), c('elbow',3), c('straight',3), c('elbow',0), c('straight',3), E(), c('straight',3), c('straight',3)],
+      [E(), E(), c('elbow',0), c('elbow',1), c('straight',2), E(), c('elbow',2), c('elbow',1)],
+      [E(), c('elbow',0), c('elbow',2), E(), c('straight',1), E(), E(), E()],
+      [E(), c('elbow',2), c('straight',0), c('elbow',1), c('straight',3), E(), E(), E()],
+      [E(), E(), E(), c('straight',3), c('elbow',2), c('elbow',1), E(), E()],
+      [E(), E(), c('elbow',0), c('elbow',1), E(), c('straight',3), E(), E()],
+      [E(), E(), c('targetR'), E(), E(), c('targetB'), E(), E()]
+    ]
+    },
+    // 第28关 最短35步
+    {
+      size: 8, star3: 35, star2: 53, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',0), E(), E(), E(), E(), E(), c('sourceB',0,2)],
+      [E(), c('elbow',2), c('elbow',1), E(), E(), E(), c('elbow',0), c('elbow',1)],
+      [E(), E(), c('straight',3), E(), c('elbow',0), c('elbow',1), c('straight',3), E()],
+      [E(), E(), c('elbow',3), c('elbow',0), c('straight',3), c('elbow',2), c('elbow',1), E()],
+      [E(), E(), E(), c('straight',2), c('elbow',2), c('elbow',1), E(), E()],
+      [E(), E(), E(), c('straight',2), E(), c('elbow',3), c('elbow',0), E()],
+      [c('elbow',0), c('straight',0), c('straight',0), c('elbow',2), E(), E(), c('straight',3), E()],
+      [c('elbow',2), c('straight',0), c('targetR'), E(), E(), c('targetB'), c('elbow',2), E()]
+    ]
+    },
+    // 第29关 最短38步
+    {
+      size: 8, star3: 38, star2: 57, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',1), c('elbow',3), c('elbow',0), E(), E(), E(), c('sourceB',0,2)],
+      [E(), c('elbow',3), c('elbow',1), c('straight',3), E(), E(), E(), c('straight',3)],
+      [E(), E(), E(), c('straight',3), c('elbow',3), c('straight',0), c('straight',3), c('elbow',1)],
+      [E(), E(), E(), c('straight',3), c('elbow',2), c('straight',0), c('elbow',0), E()],
+      [E(), c('elbow',3), c('straight',0), c('elbow',2), E(), E(), c('elbow',3), c('elbow',0)],
+      [E(), c('elbow',3), c('elbow',1), E(), E(), E(), c('elbow',3), c('elbow',1)],
+      [E(), E(), c('straight',2), E(), E(), E(), c('straight',3), E()],
+      [E(), E(), c('targetR'), E(), E(), c('targetB'), c('elbow',1), E()]
+    ]
+    },
+    // 第30关 最短38步
+    {
+      size: 8, star3: 38, star2: 57, dualColor: true,
+      grid: [
+      [c('sourceR',0,1), c('elbow',0), E(), E(), E(), E(), E(), c('sourceB',0,2)],
+      [c('elbow',3), c('elbow',1), E(), E(), c('elbow',3), c('straight',0), c('elbow',1), c('straight',2)],
+      [c('straight',3), c('elbow',2), c('straight',0), c('elbow',1), c('elbow',3), c('elbow',0), c('elbow',3), c('elbow',3)],
+      [c('elbow',3), c('elbow',1), c('elbow',3), c('elbow',1), c('elbow',2), c('elbow',1), E(), E()],
+      [E(), E(), c('straight',2), E(), c('elbow',3), c('elbow',0), E(), E()],
+      [E(), E(), c('straight',2), E(), E(), c('straight',3), E(), E()],
+      [E(), E(), c('straight',3), E(), E(), c('straight',3), E(), E()],
+      [E(), E(), c('targetR'), E(), E(), c('targetB'), E(), E()]
+    ]
+    }
   ];
 
   const api = { DIR, DIR_DX, DIR_DY, OPPOSITE, CELL_TYPES, getPorts, LEVELS };

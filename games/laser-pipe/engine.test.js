@@ -65,4 +65,18 @@ LEVELS.forEach((lv, idx) => {
   assert.ok(targetCount >=1, `第${idx+1}关必须至少有一个终点`);
 });
 
+// 7. 每关必须可解，且三星=理论最短步数、二星阈值可达（防止出现无法通关的死关或不可达星级）
+const { createSolver } = require('./solver');
+const solver = createSolver({
+  DIR_DX: D.DIR_DX, DIR_DY: D.DIR_DY, OPPOSITE: D.OPPOSITE,
+  CELL_TYPES: D.CELL_TYPES, getPorts: D.getPorts
+});
+LEVELS.forEach((lv, idx) => {
+  const min = solver.shortest(lv.size, lv.grid);
+  assert.notStrictEqual(min, null, `第${idx + 1}关必须存在通关解`);
+  assert.strictEqual(min, lv.star3, `第${idx + 1}关三星阈值必须等于理论最短步数`);
+  assert.ok(lv.star2 > lv.star3, `第${idx + 1}关二星阈值必须高于三星`);
+});
+assert.ok(solver.shortest(LEVELS[0].size, LEVELS[0].grid) >= 2, '第一关为教学关，至少需要2步操作');
+
 console.log('✅ 激光接水管核心规则测试全部通过');
