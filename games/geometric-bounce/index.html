@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="拖动瞄准、松手连发，小球在带数字的几何方块间疯狂反弹，撞碎方块、三角与圆形；拾取加球、激光十字与炸弹爆破，图形压到警戒线即失败，无尽挑战最高回合。">
+  <title>几何弹球</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <span id="hud-round" class="hud-badge">回合 1</span>
+    <span id="hud-balls" class="hud-badge balls">● 1</span>
+    <span id="hud-score" class="hud-badge">分数 0</span>
+    <span id="hud-best" class="hud-badge muted-badge">最高 0</span>
+    <span class="hud-spacer"></span>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
+    <button id="btn-mute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
+    <button id="btn-home" class="icon-btn" type="button" aria-label="回主菜单">🏠</button>
+  </header>
+
+  <main class="stage">
+    <div class="board-wrap">
+      <canvas id="board" aria-label="几何弹球战场。按住画布左右拖动瞄准，松手发射小球，小球反弹撞击几何图形，数字归零即消除；图形越过底部警戒线游戏结束。"></canvas>
+      <div id="hint" class="hint" aria-hidden="true">
+        <p class="hint-title">按住拖动瞄准，松手发射</p>
+        <p class="hint-sub">小球反弹撞击图形，数字归零即可消除</p>
+      </div>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+    <div class="card">
+      <h2 id="ov-title">几何弹球</h2>
+      <div id="ov-body" class="ov-body"></div>
+      <div id="ov-actions" class="ov-actions"></div>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="save.js"></script>
+  <script src="scene.js"></script>
+  <script src="art.js"></script>
+  <script src="render.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+  <script src="../../back.js"></script>
+</body>
+</html>

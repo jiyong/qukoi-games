@@ -1,6 +1,22 @@
 {
-  "generated": "2026-12-22T13:45:00.000Z",
+  "generated": "2026-12-23T13:05:38.798Z",
   "games": [
+    {
+      "id": "geometric-bounce",
+      "url": "games/geometric-bounce/",
+      "title": "几何弹球",
+      "desc": "按住拖动瞄准、松手连发小球，在方块、三角与圆形之间多次反弹，撞掉数字即可消除；拾取绿牌永久加球，红牌触发十字激光、灰牌范围炸弹，图形压过警戒线即失败，无尽回合挑战最高分。",
+      "tags": [
+        "街机",
+        "益智",
+        "弹球",
+        "消除"
+      ],
+      "thumb": "thumbs/geometric-bounce.jpg",
+      "createdAt": "2026-12-23",
+      "updated": "2026-12-23",
+      "order": 0
+    },
     {
       "id": "laser-pipe",
       "url": "games/laser-pipe/",
@@ -14,7 +30,7 @@
       ],
       "thumb": "thumbs/laser-pipe.jpg",
       "createdAt": "2026-12-22",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "order": 0
     },
     {
